@@ -200,6 +200,30 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
    const tk=scan('\u2713'), st=scan('\u2606').concat(scan('\u2605'));
    return {'tick.count':tk.length,'star.count':st.length,'vid.count':document.querySelectorAll('.T1-play').length,
      'tick.box':box(tk[0]),'star.box':box(st[0]),'tick.cls':tk[0]?tk[0].className:null,'star.cls':st[0]?st[0].className:null};}));
+ /* 31 Dec (owner): the video grows out of its card on the app's own button, and closes with the
+    reverse motion on the back button or a press outside it. The player keeps its element, so the
+    video is not restarted by the motion. */
+ const vstate=()=>p.evaluate(()=>{const v=document.querySelector('.VP'); const r=v?v.getBoundingClientRect():null; const f=document.querySelector('iframe');
+   return {rect:r?[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]:null,
+     full: v?v.classList.contains('tz-vfull'):null, iframeMark: f?f.__tzmark||null:null, hash:location.hash};});
+ await p.evaluate(()=>{const b=document.querySelector('.T1-play'); if(b) b.click();}); await sleep(1300);
+ await p.evaluate(()=>{const f=document.querySelector('iframe'); if(f) f.__tzmark='kept';});
+ const vNatural=await vstate();
+ await p.evaluate(()=>{const b=document.querySelector('.VP-expand'); if(b) b.click();}); await sleep(900);
+ const vBig=await vstate();
+ await p.goBack(); await sleep(800);
+ const vBack=await vstate();
+ await p.evaluate(()=>{const b=document.querySelector('.VP-expand'); if(b) b.click();}); await sleep(800);
+ const vBig2=await vstate();
+ const vCloseBox=await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(!c) return null; const r=c.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];});
+ await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(c) c.click();}); await sleep(800);
+ const vClose=await vstate();
+ out['video.enlarge']=JSON.stringify({natural:vNatural.rect, big:vBig.rect, back:vBack.rect, close:vClose.rect});
+ out['video.full']=!!vBig.full && JSON.stringify(vBig.rect)==='[0,0,390,845]';
+ out['video.closedByBack']=!vBack.full && JSON.stringify(vBack.rect)===JSON.stringify(vNatural.rect);
+ out['video.closedByClose']=!vClose.full && JSON.stringify(vClose.rect)===JSON.stringify(vNatural.rect);
+ out['video.samePlayer']=(vBig.iframeMark==='kept');
+ out['video.closeBox']=JSON.stringify(vCloseBox);
  out['errors']=errs.length;
  console.log(JSON.stringify(out,null,1));
  await b.close();

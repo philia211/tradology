@@ -166,23 +166,32 @@ add(18, 'no-logging', 'No logging of user data', 'applied', !/Log\.[vdiew]\(/.te
 {
   let buildStamp = (rd(join(DIR || '.', 'build.json')).match(/"build":\s*"(\d+)"/) || [,''])[1];
   if (!buildStamp && BASE) { try { const j = await (await fetch(BASE + '/build.json', { cache: 'no-store' })).json(); buildStamp = j.build || ''; } catch {} }
-  let seedStamp = '', seedNote = '';
+  /* the APK declares which build its offline copy carries, so the seed can be checked honestly
+     without forcing an APK release on every site change */
+  let declared = '', seedStamp = '', note = '';
+  try {
+    const v = await (await fetch('https://tfz-app.pages.dev/version.json', { cache: 'no-store' })).json();
+    declared = String(v.build || '');
+  } catch { note = 'the APK host could not be read'; }
   try {
     const seedDir = join(SHELL, 'assets/seed');
     const idx = rd(join(seedDir, 'index.txt')).split('\n').filter(Boolean)
       .map(l => l.split('\t')).find(c => c[2] && /\/$/.test(c[2]));
-    if (!idx) seedNote = 'the seed index has no entry for the site root';
+    if (!idx) note = 'the seed index has no entry for the site root';
     else {
       const body = rd(join(seedDir, idx[0] + '.body'));
       const j = body.indexOf('tz-build');
       const seg = j >= 0 ? body.slice(j, j + 80) : '';
       const m = seg.match(/[0-9]{13}/);
       seedStamp = m ? m[0] : '';
-      seedNote = seedStamp ? 'seed stamp ' + seedStamp + ' vs build ' + buildStamp : 'the seed copy carries no stamp';
+      if (!seedStamp) note = 'the seed copy carries no stamp';
+      else if (!declared) note = 'the APK does not declare the build its seed carries';
+      else if (declared !== seedStamp) note = 'seed ' + seedStamp + ' but the APK declares ' + declared;
+      else note = 'seed ' + seedStamp + ', declared by the APK; live build ' + buildStamp;
     }
-  } catch (e) { seedNote = 'the seed could not be read'; }
-  const ok = !!buildStamp && buildStamp === seedStamp;
-  add(22, 'seed', 'Offline copy integrity', 'applied', ok, seedNote);
+  } catch (e) { note = note || 'the seed could not be read'; }
+  const ok = !!declared && declared === seedStamp;
+  add(22, 'seed', 'Offline copy integrity', 'applied', ok, note);
 }
 /* 23 — deep links */
 {

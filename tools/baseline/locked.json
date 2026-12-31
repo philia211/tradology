@@ -71,5 +71,11 @@
  "star.cls": "T1-b",
  "errors": 0,
  "close.byCardInside": true,
- "bar.label.pixel": "{\"inside\":[243,248,253],\"outside\":[243,248,253],\"equal\":true}"
+ "bar.label.pixel": "{\"inside\":[243,248,253],\"outside\":[243,248,253],\"equal\":true}",
+ "close.matrix": "{\"inside_title\":\"stays\",\"inside_emptyRight\":\"stays\",\"inside_leftEdge\":\"stays\",\"inside_cardBottom\":\"stays\",\"inside_betweenBars\":\"stays\",\"outside_left\":\"closes\",\"outside_right\":\"closes\",\"outside_above\":\"closes\",\"outside_below\":\"closes\",\"x\":\"closes\",\"afterBar_left\":\"closes\",\"afterBar_right\":\"closes\",\"afterBar_above\":\"closes\",\"afterBar_below\":\"closes\",\"afterBar_x\":\"closes\",\"afterBarTwice_outside\":\"closes\"}",
+ "pass.save.idle": "hidden",
+ "pass.save.sameTyped": "hidden",
+ "pass.save.changed": "visible",
+ "pass.field.sameRect": true,
+ "pass.field.rect": "[99,357,150,40]"
 }

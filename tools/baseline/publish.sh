@@ -4,6 +4,7 @@ set -e
 DIR="${1:?usage: publish.sh <dir> [project]}"
 PROJ="${2:-trading-from-zero}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$HERE/env.sh" ] && . "$HERE/env.sh"
 echo "— gate: $DIR"
 if ! node "$HERE/gate.mjs" "$DIR"; then
   echo "PUBLISH ABORTED: the gate refused this build. Nothing was uploaded."

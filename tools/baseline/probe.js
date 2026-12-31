@@ -1,6 +1,6 @@
 /* measures the locked details of the app; prints one flat JSON object */
-const puppeteer=require('/home/sandbox/shots/node_modules/puppeteer-core');
-const sharp=require('/home/sandbox/shots/node_modules/sharp');
+const puppeteer=require(process.env.TZ_PP || 'puppeteer-core');
+const sharp=require(process.env.TZ_SHARP || 'sharp');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const waitFor=async(p,sel,ms=4000)=>{const t=Date.now();while(Date.now()-t<ms){const ok=await p.evaluate(s=>!!document.querySelector(s),sel);if(ok)return true;await sleep(150);}return false;};
 const T0=Date.now(); const log=m=>console.error(((Date.now()-T0)/1000).toFixed(1)+'s '+m);
@@ -109,13 +109,41 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
    insideStays = all;
  }
  out['close.byCardInside'] = insideStays;
- // close paths: the X and the backdrop, each must close with the sheet's own motion
- await p.evaluate(()=>{const x=document.querySelector('.DB-x'); if(x) x.click();}); await sleep(600);
- const closeByX = !(await p.evaluate(()=>!!document.querySelector('.DB-modal')));
- await p.evaluate(()=>{const h=document.querySelector('.DB-hero'); if(h) h.click();}); await sleep(900);
- const geo=await p.evaluate(()=>{const s=document.querySelector('.DB-sheet').getBoundingClientRect();return {top:s.top};});
- await p.mouse.click(195, Math.max(20, geo.top-60)); await sleep(700);
- const closeByBackdrop = !(await p.evaluate(()=>!!document.querySelector('.DB-modal')));
+ /* 31 Dec (owner): the sheet closes on exactly two things — the X, and a press outside the card's
+    frame on any side. Nothing inside the frame closes it. Measured as the sequence a person does:
+    a fresh sheet, then the same again after a bar press with the step window showing. */
+ const openSheet=async()=>{ if(!(await p.evaluate(()=>!!document.querySelector('.DB-modal')))){
+   await p.evaluate(()=>{const h=document.querySelector('.DB-hero'); if(h) h.click();}); await sleep(850);} };
+ const sheetOpen=()=>p.evaluate(()=>!!document.querySelector('.DB-modal'));
+ const cardBox=()=>p.evaluate(()=>{const s=document.querySelector('.DB-modal .DB-sheet'); if(!s) return null;
+   const r=s.getBoundingClientRect(); const bars=[...document.querySelectorAll('.DB-bar')].filter(b=>b.getBoundingClientRect().height>4);
+   const bar=bars[3]||bars[0]; const br=bar?bar.getBoundingClientRect():null;
+   return {x:r.x,y:r.y,r:r.right,b:r.bottom,bar: br?{x:br.x+br.width/2,y:br.y+br.height*0.6}:null};});
+ const tapAt=async(x,y)=>{ await p.touchscreen.tap(x,y); await sleep(600); };
+ const matrix={};
+ await openSheet(); let g=await cardBox();
+ const insidePts=[[g.x+(g.r-g.x)/2, g.y+16, 'title'],[g.r-12, g.y+(g.b-g.y)*0.45, 'emptyRight'],
+   [g.x+6, g.y+(g.b-g.y)*0.6, 'leftEdge'],[g.x+(g.r-g.x)/2, g.b-10, 'cardBottom']];
+ if (g.bar) insidePts.push([g.bar.x, g.bar.y+60, 'betweenBars']);
+ for (const [x,y,name] of insidePts){ await openSheet(); await tapAt(x,y); matrix['inside_'+name] = (await sheetOpen()) ? 'stays' : 'CLOSED'; }
+ for (const [x,y,name] of [[3,400,'left'],[387,400,'right'],[195,110,'above'],[195,720,'below']]){
+   await openSheet(); await tapAt(x,y); matrix['outside_'+name] = (await sheetOpen()) ? 'STILL OPEN' : 'closes'; }
+ await openSheet(); g=await cardBox(); await tapAt(g.x+16, g.y+16); matrix['x'] = (await sheetOpen()) ? 'STILL OPEN' : 'closes';
+ for (const [x,y,name] of [[3,400,'left'],[387,400,'right'],[195,110,'above'],[195,720,'below']]){
+   await openSheet(); g=await cardBox(); if(!g||!g.bar){ matrix['afterBar_'+name]='no bar'; continue; }
+   await tapAt(g.bar.x, g.bar.y); await tapAt(x,y); matrix['afterBar_'+name] = (await sheetOpen()) ? 'STILL OPEN' : 'closes'; }
+ await openSheet(); g=await cardBox(); if(g&&g.bar){ await tapAt(g.bar.x,g.bar.y); await tapAt(g.x+16,g.y+16); }
+ matrix['afterBar_x'] = (await sheetOpen()) ? 'STILL OPEN' : 'closes';
+ await openSheet(); g=await cardBox(); if(g&&g.bar){ await tapAt(g.bar.x,g.bar.y); await tapAt(g.bar.x,g.bar.y); await tapAt(3,400); }
+ matrix['afterBarTwice_outside'] = (await sheetOpen()) ? 'STILL OPEN' : 'closes';
+ await p.evaluate(()=>{const x=document.querySelector('.DB-modal .DB-x'); if(x) x.click();}); await sleep(600);
+ if (await sheetOpen()) { await p.evaluate(()=>{const h=document.querySelector('.DB-hero'); if(h) h.click();}); await sleep(800);
+   await p.evaluate(()=>{const x=document.querySelector('.DB-modal .DB-x'); if(x) x.click();}); await sleep(600); }
+ const closeByX = matrix['x']==='closes';
+ const closeByBackdrop = ['left','right','above','below'].every(n => matrix['outside_'+n]==='closes');
+ const insideStaysAll = insidePts.every(([,,n]) => matrix['inside_'+n]==='stays');
+ const barNotStuck = ['left','right','above','below'].every(n => matrix['afterBar_'+n]==='closes');
+ out['close.matrix']=JSON.stringify(matrix);
  out['close.byX']=closeByX; out['close.byBackdrop']=closeByBackdrop;
  await p.evaluate(()=>{const m=document.querySelector('.top-menu');if(m)m.click();}); await sleep(500);
  await p.evaluate(()=>{const s=document.querySelector('.side .side-brand'); if(s) s.click();});
@@ -126,6 +154,29 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  if(avPos){ await p.mouse.move(avPos.x,avPos.y); await p.mouse.down(); await sleep(240);
    Object.assign(out, await p.evaluate(()=>{const c=getComputedStyle(document.querySelector('.tz-pc-photo.tz-pc-av'));return {'avatar.press.bg':c.backgroundColor,'avatar.press.radius':c.borderTopLeftRadius};}));
    await p.mouse.up(); await sleep(250); }
+ // the save button beside the new-password field: absent until the value is a real change, and the
+ // field keeps exactly its rect in both states (owner, 31 Dec)
+ await p.evaluate(()=>{const r=document.querySelector('.tz-pc-pass'); if(r) r.click();}); await sleep(600);
+ const passState=()=>p.evaluate(()=>{
+   const row=document.querySelector('.tz-pc-pass'); if(!row) return null;
+   const inp=row.querySelector('input'), btn=row.querySelector('.tz-pc-save');
+   const R=e=>{if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)];};
+   const cs=btn?getComputedStyle(btn):null;
+   return {vis:cs?cs.visibility:null, op:cs?cs.opacity:null, field:R(inp), btn:R(btn)};
+ });
+ const passIdle=await passState();
+ await p.type('.tz-pc-pass input','tradology2026',{delay:5}); await sleep(320);
+ const passSame=await passState();
+ await p.evaluate(()=>{const i=document.querySelector('.tz-pc-pass input'); if(i){i.value=''; i.dispatchEvent(new Event('input',{bubbles:true}));}}); await sleep(220);
+ await p.type('.tz-pc-pass input','tradology2027',{delay:5}); await sleep(320);
+ const passChanged=await passState();
+ out['pass.save.idle']=passIdle?passIdle.vis:null;
+ out['pass.save.sameTyped']=passSame?passSame.vis:null;
+ out['pass.save.changed']=passChanged?passChanged.vis:null;
+ out['pass.field.sameRect']=!!(passIdle&&passChanged&&JSON.stringify(passIdle.field)===JSON.stringify(passChanged.field));
+ out['pass.field.rect']=passIdle?JSON.stringify(passIdle.field):null;
+ await p.evaluate(()=>{const i=document.querySelector('.tz-pc-pass input'); if(i){i.value=''; i.dispatchEvent(new Event('input',{bubbles:true}));}});
+
  // the rest of the screens: first surface of each route, and its list length
  log('routes');
  const routes=[['#/dashboard','dash','.DB-hero,.card'],['#/courses','courses','.D1-row,.ls-row,.card'],['#/glossary','glossary','.G6-list li,.card'],['#/brokers','brokers','.card,.scard'],['#/tools','tools','.tool,.card']];

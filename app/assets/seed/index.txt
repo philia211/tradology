@@ -1,0 +1,30 @@
+79a859d38b48bfbc8b542ea039fc793e518e8e38	text/html; charset=utf-8	https://trading-from-zero-efh.pages.dev/
+f4694d58ee8c4cb166b1fc7d6a7fbc3de304426d	text/css; charset=utf-8	https://trading-from-zero-efh.pages.dev/main.css
+3b6732345c428becb9df44df88a1e5fd31919d95	application/javascript	https://trading-from-zero-efh.pages.dev/main.js
+6dc3b2f20ad897395edf656e6432906728f0188e	text/css; charset=utf-8	https://trading-from-zero-efh.pages.dev/account.css
+1bc1429467a9cd8375bdb7c7400bb73990d446e6	application/javascript	https://trading-from-zero-efh.pages.dev/account.js
+aa93fd30e613bcaf85f59ee29400d6d92441929c	text/css; charset=utf-8	https://trading-from-zero-efh.pages.dev/gate.css
+b52aaf8daa7d808978c248cadbfb904f225c4119	application/javascript	https://trading-from-zero-efh.pages.dev/gate.js
+fc8e152b4b83132ee7394958eb32b6f4371d50cc	application/javascript	https://trading-from-zero-efh.pages.dev/stagger.js
+d76a7565d492d39e182e854fcdae18d7f494ee70	application/json	https://trading-from-zero-efh.pages.dev/build.json
+939d7015e3a71e2344ff5094c80bb33d033deb88	font/otf	https://trading-from-zero-efh.pages.dev/assets/PQNVRRKH.otf
+21f370d6d8606a4b51a5aa3f8767fc82fdaec806	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-800-latin.woff2
+acbf1c16b08a203d8da00550e2a456066520c5b7	font/woff2	https://trading-from-zero-efh.pages.dev/assets/ESVYJHOG.woff2
+74d46975c67111ca784098bb40f9f8b2ea134b1f	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-700-arabic.woff2
+2d6978834814fb6f040d44fde36cbfcf331f6602	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-700-latin.woff2
+7b7e1110561f08a4f49335829a58d1ab09e9ecae	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-800-arabic.woff2
+05658b406c0e4f87e463a5e8d9f31787e2a35db5	font/woff2	https://trading-from-zero-efh.pages.dev/assets/ZITNQAWX.woff2
+cf69bd1e80ecf39f0fa2a8120b41e241d9dede2c	font/ttf	https://trading-from-zero-efh.pages.dev/assets/WM77GZQE.ttf
+cf4e0fa6bdd412e1ba39a9c8f91284c8de71a56a	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-500-arabic.woff2
+8082d06f11704c72210a1aefcb4d6d22da5c83b3	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-400-arabic.woff2
+4fd96a7262e27215825fd10ba10fad5188a72ed6	font/woff2	https://trading-from-zero-efh.pages.dev/assets/GWBPHQBQ.woff2
+f3812399108e01579c80cb1d2e10a0a6b877ee02	font/woff2	https://trading-from-zero-efh.pages.dev/assets/EDUFJISK.woff2
+6cb721ffa4cb0e45afbef20d1fa993add7b7ebc0	font/woff2	https://trading-from-zero-efh.pages.dev/assets/6HBTCF3E.woff2
+6ff27007551094e63bd79d5c41fd3b0a830e4685	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-400-latin.woff2
+ddb2fa1cc6ba081cd2c4f73ae469924592fb7996	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-500-latin.woff2
+7a30d72d271963bff58700ddb4618aa07c811721	font/woff2	https://trading-from-zero-efh.pages.dev/assets/DCUCO6EG.woff2
+875174b7f20af181cd365c372437550c32bb7080	font/woff2	https://trading-from-zero-efh.pages.dev/assets/KZYIEKM3.woff2
+62e67c5a4ba6adb81c526a63662427a3eb3a5365	font/woff2	https://trading-from-zero-efh.pages.dev/assets/RK4X2PXO.woff2
+081cb001b7e54e324d1a9139bfc0917e1a0910d3	font/woff2	https://trading-from-zero-efh.pages.dev/assets/2L3TNOC4.woff2
+626048d399f129a74ef87336f0b3a165b8bbf946	font/woff2	https://trading-from-zero-efh.pages.dev/assets/7UAGB34N.woff2
+1e92dbfde61044d96051a7fd23c8c59c383a8799	font/woff2	https://trading-from-zero-efh.pages.dev/assets/E34RMFMI.woff2

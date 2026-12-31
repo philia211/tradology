@@ -79,20 +79,40 @@
   mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open']});
 })();</script>
 
-/* 31 Dec: any tap outside the chart sheet's own frame closes it, whatever element happens to
-   be under the finger (the dimmed page, a fade layer, an overflowing tip). The close goes
-   through the sheet's own ✕, so the closing motion is the one it always had. */
+/* 31 Dec: a tap closes the chart sheet only when it lands outside the card itself. The sheet's
+   own box does not cover the card (the card sits below it in .DB-modal.chart), so the test is
+   the card's frame and its contents, not the sheet box: a press on the title, the axis, the
+   gaps between bars or the empty space of the card does nothing and the sheet stays open. */
 (function(){
-  function outsideClose(e){
-    var sheet = document.querySelector('.DB-modal .DB-sheet');
-    if (!sheet) return;
-    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-    if (typeof t.clientX !== 'number') return;
-    var r = sheet.getBoundingClientRect();
-    if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) {
-      var x = document.querySelector('.DB-modal .DB-x');
-      if (x) { try { x.click(); } catch(err){} }
+  var SEL = '.DB-sheet, .DB-card, .DB-hero, .DB-bars';
+  function frame(){
+    var m = document.querySelector('.DB-modal');
+    if (!m) return null;
+    var els = m.querySelectorAll(SEL), box = null;
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (!box) box = {l: r.left, t: r.top, r: r.right, b: r.bottom};
+      else { box.l = Math.min(box.l, r.left); box.t = Math.min(box.t, r.top);
+             box.r = Math.max(box.r, r.right); box.b = Math.max(box.b, r.bottom); }
     }
+    return box ? {m: m, box: box} : null;
+  }
+  function point(e){
+    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return (t && typeof t.clientX === 'number' && typeof t.clientY === 'number') ? t : null;
+  }
+  function outsideClose(e){
+    var f = frame();
+    if (!f) return;
+    var t = point(e);
+    if (!t) return;
+    var target = e.target;
+    if (target && target.closest && target.closest(SEL + ', .DB-x')) return;   /* on the card or its parts */
+    var b = f.box;
+    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;
+    var x = f.m.querySelector('.DB-x');
+    if (x) { try { x.click(); } catch(err){} }
   }
   document.addEventListener('pointerdown', outsideClose, true);
   document.addEventListener('touchstart', outsideClose, {capture: true, passive: true});

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="b1798715052000"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798716147414"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -1586,8 +1586,9 @@ html.tz-fslock .VP-expand { display: none !important; }
 
 
 /* ---------- 31 Dec: the press lives on the column only ----------
-   The bar itself paints nothing in any state; the pressed tint goes on the track, and the
-   digits sit on the sheet's own colour so no ancestor's press can show behind them. */
+   The bar itself paints nothing in any state and the digits keep no box of their own: the
+   pressed tint goes on the track, and the number is drawn straight on the card, so there is
+   no patch behind it that could ever differ from the surface it sits on. */
 .root .PG-wrap.DB .DB-modal.chart .DB-bar,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:hover,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:focus,
@@ -1606,7 +1607,7 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .PG-wrap.DB .DB-modal.chart .DB-blab {
   position: relative;
   z-index: 1;
-  background: #F3F8FD !important;
+  background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   outline: none !important;
@@ -1615,7 +1616,7 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
-  background: #F3F8FD !important;
+  background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   outline: none !important;
@@ -2746,7 +2747,7 @@ html.tz-fslock .VP-expand { display: none !important; }
   function verifyPass(pw, a){
     if (a.scheme === 'argon2id' && argonReady()) {
       return window.hashwasm.argon2Verify({password: pw, hash: a.hash})
-        .then(function(){ return true; }, function(){ return false; });
+        .then(function(ok){ return ok === true; }, function(){ return false; });
     }
     return hash(pw, a.salt, a.iter || 120000).then(function(h){ return h === a.hash; });
   }
@@ -4339,21 +4340,43 @@ html.tz-fslock .VP-expand { display: none !important; }
   window.addEventListener('pageshow', check);
   setTimeout(check, 5000);
 })();</script>
-<script id="tz-outside-close">/* 31 Dec: any tap outside the chart sheet's own frame closes it, whatever element is under
-   the finger. The close goes through the sheet's own X, so the closing motion is unchanged. */
+
+<script id="tz-outside-close">/* 31 Dec: a tap closes the chart sheet only when it lands outside the card itself. The sheet's
+   own box does not cover the card (the card sits below it in .DB-modal.chart), so the test is
+   the card's frame and its contents, not the sheet box: a press on the title, the axis, the
+   gaps between bars or the empty space of the card does nothing and the sheet stays open. */
 (function(){
-  function outsideClose(e){
-    var sheet = document.querySelector('.DB-modal .DB-sheet');
-    if (!sheet) return;
-    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-    if (typeof t.clientX !== 'number') return;
-    var r = sheet.getBoundingClientRect();
-    if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) {
-      var x = document.querySelector('.DB-modal .DB-x');
-      if (x) { try { x.click(); } catch(err){} }
+  var SEL = '.DB-sheet, .DB-card, .DB-hero, .DB-bars';
+  function frame(){
+    var m = document.querySelector('.DB-modal');
+    if (!m) return null;
+    var els = m.querySelectorAll(SEL), box = null;
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (!box) box = {l: r.left, t: r.top, r: r.right, b: r.bottom};
+      else { box.l = Math.min(box.l, r.left); box.t = Math.min(box.t, r.top);
+             box.r = Math.max(box.r, r.right); box.b = Math.max(box.b, r.bottom); }
     }
+    return box ? {m: m, box: box} : null;
+  }
+  function point(e){
+    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return (t && typeof t.clientX === 'number' && typeof t.clientY === 'number') ? t : null;
+  }
+  function outsideClose(e){
+    var f = frame();
+    if (!f) return;
+    var t = point(e);
+    if (!t) return;
+    var target = e.target;
+    if (target && target.closest && target.closest(SEL + ', .DB-x')) return;   /* on the card or its parts */
+    var b = f.box;
+    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;
+    var x = f.m.querySelector('.DB-x');
+    if (x) { try { x.click(); } catch(err){} }
   }
   document.addEventListener('pointerdown', outsideClose, true);
   document.addEventListener('touchstart', outsideClose, {capture: true, passive: true});
-})();</script>
-</body></html>
+})();
+</script></body></html>

@@ -29093,7 +29093,7 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .PG-wrap.DB .DB-modal.chart .DB-blab {
   position: relative;
   z-index: 1;
-  background: #F3F8FD !important;
+  background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   outline: none !important;
@@ -29102,7 +29102,7 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
 .root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
-  background: #F3F8FD !important;
+  background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   outline: none !important;

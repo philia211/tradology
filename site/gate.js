@@ -62,7 +62,7 @@
   function verifyPass(pw, a){
     if (a.scheme === 'argon2id' && argonReady()) {
       return window.hashwasm.argon2Verify({password: pw, hash: a.hash})
-        .then(function(){ return true; }, function(){ return false; });
+        .then(function(ok){ return ok === true; }, function(){ return false; });
     }
     return hash(pw, a.salt, a.iter || 120000).then(function(h){ return h === a.hash; });
   }

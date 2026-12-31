@@ -14,10 +14,10 @@ const TYPES = { '.html':'text/html; charset=utf-8', '.js':'application/javascrip
   '.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.otf':'font/otf', '.mp4':'video/mp4', '.ico':'image/x-icon' };
 
 const arg = process.argv[2];
-let base = null, server = null;
+let base = null, server = null, dir = null;
 if (arg === '--url') { base = process.argv[3]; }
 else if (arg) {
-  const dir = arg;
+  dir = arg;
   if (!existsSync(join(dir, 'index.html'))) { console.error('gate: no index.html in ' + dir); process.exit(2); }
   // the static server runs in its own process: the probe below blocks this one
   const port = 8100 + Math.floor(Math.random() * 800);
@@ -27,23 +27,37 @@ else if (arg) {
 } else { console.error('usage: node gate.mjs <dir> | node gate.mjs --url <base-url>'); process.exit(2); }
 
 const run = spawnSync('node', [join(HERE, 'probe.js'), base], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-if (server) { try { server.kill(); } catch {} }
 if (run.status !== 0) { console.error('gate: probe failed\n' + (run.stderr || '').slice(-2000)); process.exit(2); }
 let got;
 try { got = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))); }
 catch { console.error('gate: could not read probe output\n' + run.stdout.slice(0, 800)); process.exit(2); }
 
+// the 27 security points, run as checks: a failing point refuses the build too
+let sec = null, secFailed = [];
+{
+  const r = spawnSync('node', [join(HERE, 'security.mjs'), dir, base], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 240000 });
+  try { sec = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch { sec = null; }
+  if (!sec) { console.log('GATE: REFUSED — the security checks could not run'); process.exit(1); }
+  secFailed = sec.points.filter(p => !p.ok);
+}
+
+if (server) { try { server.kill(); } catch {} }
 const diffs = [];
 for (const [k, want] of Object.entries(LOCKED)) {
   const have = got[k];
   if (JSON.stringify(have) !== JSON.stringify(want)) diffs.push({ k, want, have });
 }
 const extra = Object.keys(got).filter(k => !(k in LOCKED));
-if (diffs.length === 0) {
-  console.log('GATE: clean — ' + Object.keys(LOCKED).length + ' locked details match');
+if (secFailed.length) {
+  console.log('GATE: REFUSED — ' + secFailed.length + ' security point(s) failed');
+  for (const p of secFailed) console.log('  ✗ point ' + p.n + ' ' + p.id + ': ' + p.detail);
+}
+if (diffs.length === 0 && secFailed.length === 0) {
+  console.log('GATE: clean — ' + Object.keys(LOCKED).length + ' locked details match, ' +
+    sec.summary.passed + '/' + sec.summary.total + ' security points pass');
   if (extra.length) console.log('       (unlocked, not checked: ' + extra.join(', ') + ')');
   process.exit(0);
 }
-console.log('GATE: REFUSED — ' + diffs.length + ' locked detail(s) changed');
+if (diffs.length) console.log('GATE: REFUSED — ' + diffs.length + ' locked detail(s) changed');
 for (const d of diffs) console.log('  ✗ ' + d.k + ': locked ' + JSON.stringify(d.want) + ' → build has ' + JSON.stringify(d.have));
 process.exit(1);

@@ -21,8 +21,8 @@
  "bar.press.bg": "rgba(0, 0, 0, 0)",
  "bar.press.transform": "none",
  "bar.press.filter": "none",
- "bar.label.idle": "{\"bg\":\"rgb(243, 248, 253)\",\"color\":\"rgb(77, 121, 168)\",\"border\":\"0px rgb(77, 121, 168)\",\"shadow\":\"none\",\"transform\":\"none\",\"rect\":[232,530,28,17],\"chain\":\"DB-bar:rgba(0, 0, 0, 0)/rgba(0, 0, 0, 0)/none\"}",
- "bar.label.pressed": "{\"bg\":\"rgb(243, 248, 253)\",\"color\":\"rgb(77, 121, 168)\",\"border\":\"0px rgb(77, 121, 168)\",\"shadow\":\"none\",\"transform\":\"none\",\"rect\":[232,530,28,17],\"chain\":\"DB-bar:rgba(0, 0, 0, 0)/rgba(0, 0, 0, 0)/none\"}",
+ "bar.label.idle": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"color\":\"rgb(77, 121, 168)\",\"border\":\"0px rgb(77, 121, 168)\",\"shadow\":\"none\",\"transform\":\"none\",\"rect\":[232,530,28,17],\"chain\":\"DB-bar:rgba(0, 0, 0, 0)/rgba(0, 0, 0, 0)/none\"}",
+ "bar.label.pressed": "{\"bg\":\"rgba(0, 0, 0, 0)\",\"color\":\"rgb(77, 121, 168)\",\"border\":\"0px rgb(77, 121, 168)\",\"shadow\":\"none\",\"transform\":\"none\",\"rect\":[232,530,28,17],\"chain\":\"DB-bar:rgba(0, 0, 0, 0)/rgba(0, 0, 0, 0)/none\"}",
  "close.byX": true,
  "close.byBackdrop": true,
  "avatar.radius": "999px",
@@ -69,5 +69,7 @@
  ],
  "tick.cls": "T1-n",
  "star.cls": "T1-b",
- "errors": 0
+ "errors": 0,
+ "close.byCardInside": true,
+ "bar.label.pixel": "{\"inside\":[243,248,253],\"outside\":[243,248,253],\"equal\":true}"
 }

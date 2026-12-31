@@ -1,4 +1,4 @@
-const puppeteer=require('/home/sandbox/shots/node_modules/puppeteer-core');
+const puppeteer=require(process.env.TZ_PP || 'puppeteer-core');
 const crypto=require('crypto');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BASE=process.argv[2];

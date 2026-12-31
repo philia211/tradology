@@ -79,10 +79,11 @@
   mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open']});
 })();</script>
 
-/* 31 Dec: a tap closes the chart sheet only when it lands outside the card itself. The sheet's
-   own box does not cover the card (the card sits below it in .DB-modal.chart), so the test is
-   the card's frame and its contents, not the sheet box: a press on the title, the axis, the
-   gaps between bars or the empty space of the card does nothing and the sheet stays open. */
+/* 31 Dec (owner): the sheet closes on exactly two things — the X, and a press outside the
+   card's frame on any side. A press inside the frame never closes it, whatever element is under
+   the finger. The decision is made from the point's coordinates, not from the event's target:
+   the platform snaps a touch near an edge to the nearest clickable element, so a press in the
+   side strip arrives with the card itself as its target. */
 (function(){
   var SEL = '.DB-sheet, .DB-card, .DB-hero, .DB-bars';
   function frame(){
@@ -107,10 +108,8 @@
     if (!f) return;
     var t = point(e);
     if (!t) return;
-    var target = e.target;
-    if (target && target.closest && target.closest(SEL + ', .DB-x')) return;   /* on the card or its parts */
     var b = f.box;
-    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;
+    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;  /* inside the card */
     var x = f.m.querySelector('.DB-x');
     if (x) { try { x.click(); } catch(err){} }
   }

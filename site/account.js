@@ -889,9 +889,31 @@
       '<button class="tz-pc-save" type="button">حفظ</button>';
     var inp = row.querySelector('input');
     inp.focus();
-    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); row.querySelector('.tz-pc-save').click(); } });
+    /* 31 Dec (owner): the save button is there only when the field holds a real change to the saved
+       password. It keeps its box in the row in both states, so the field never moves. */
+    var saved = sessionPass || readPass() || '';
+    function differs(){
+      var v = inp.value;
+      if (!v) return false;
+      if (saved) return v !== saved;
+      return true;                 /* no readable copy of the old password: any typed value counts */
+    }
+    function paintSave(){ row.classList.toggle('is-ready', differs()); }
+    inp.addEventListener('input', paintSave);
+    inp.addEventListener('keyup', paintSave);
+    inp.addEventListener('change', paintSave);
+    paintSave();
+    if (!saved) {
+      try {
+        var u0 = (load() || {}).user || '';
+        if (window.__tzCred && u0) window.__tzCred.load(u0).then(function(v){ if (v) { saved = v; paintSave(); } });
+      } catch (e) {}
+    }
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); if (differs()) row.querySelector('.tz-pc-save').click(); } });
     row.querySelector('.tz-pc-save').addEventListener('click', function(){
       var v = inp.value;
+      /* nothing changed: the row closes quietly, never an error and never a dead button */
+      if (!differs()) { repaint(); return; }
       if (v.length < 6) { row.classList.add('is-bad'); return; }
       var a = load() || {}, s = salt(), iter = 120000;
       hash(v, s, iter).then(function(h){

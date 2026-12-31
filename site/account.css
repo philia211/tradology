@@ -1638,3 +1638,8 @@ html.tz-fslock .VP-expand { display: none !important; }
   opacity: 1 !important;
   font-weight: inherit !important;
 }
+
+/* 31 Dec (owner): the save button beside the new-password field is there only when the field holds a
+   real change. It keeps its box in the row either way, so the field's rect never moves. */
+#root .tz-acc .tz-pc-pass .tz-pc-save { visibility: hidden; opacity: 0; pointer-events: none; }
+#root .tz-acc .tz-pc-pass.is-ready .tz-pc-save { visibility: visible; opacity: 1; pointer-events: auto; }

@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798716147414"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798718088014"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -3846,9 +3846,31 @@ html.tz-fslock .VP-expand { display: none !important; }
       '<button class="tz-pc-save" type="button">حفظ</button>';
     var inp = row.querySelector('input');
     inp.focus();
-    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); row.querySelector('.tz-pc-save').click(); } });
+    /* 31 Dec (owner): the save button is there only when the field holds a real change to the saved
+       password. It keeps its box in the row in both states, so the field never moves. */
+    var saved = sessionPass || readPass() || '';
+    function differs(){
+      var v = inp.value;
+      if (!v) return false;
+      if (saved) return v !== saved;
+      return true;                 /* no readable copy of the old password: any typed value counts */
+    }
+    function paintSave(){ row.classList.toggle('is-ready', differs()); }
+    inp.addEventListener('input', paintSave);
+    inp.addEventListener('keyup', paintSave);
+    inp.addEventListener('change', paintSave);
+    paintSave();
+    if (!saved) {
+      try {
+        var u0 = (load() || {}).user || '';
+        if (window.__tzCred && u0) window.__tzCred.load(u0).then(function(v){ if (v) { saved = v; paintSave(); } });
+      } catch (e) {}
+    }
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); if (differs()) row.querySelector('.tz-pc-save').click(); } });
     row.querySelector('.tz-pc-save').addEventListener('click', function(){
       var v = inp.value;
+      /* nothing changed: the row closes quietly, never an error and never a dead button */
+      if (!differs()) { repaint(); return; }
       if (v.length < 6) { row.classList.add('is-bad'); return; }
       var a = load() || {}, s = salt(), iter = 120000;
       hash(v, s, iter).then(function(h){
@@ -4341,10 +4363,17 @@ html.tz-fslock .VP-expand { display: none !important; }
   setTimeout(check, 5000);
 })();</script>
 
-<script id="tz-outside-close">/* 31 Dec: a tap closes the chart sheet only when it lands outside the card itself. The sheet's
-   own box does not cover the card (the card sits below it in .DB-modal.chart), so the test is
-   the card's frame and its contents, not the sheet box: a press on the title, the axis, the
-   gaps between bars or the empty space of the card does nothing and the sheet stays open. */
+<style id="tz-pass-save">
+/* 31 Dec (owner): the save button beside the new-password field is there only when the field holds a
+   real change. It keeps its box in the row either way, so the field's rect never moves. */
+#root .tz-acc .tz-pc-pass .tz-pc-save { visibility: hidden; opacity: 0; pointer-events: none; }
+#root .tz-acc .tz-pc-pass.is-ready .tz-pc-save { visibility: visible; opacity: 1; pointer-events: auto; }
+</style>
+<script id="tz-outside-close">/* 31 Dec (owner): the sheet closes on exactly two things — the X, and a press outside the
+   card's frame on any side. A press inside the frame never closes it, whatever element is under
+   the finger. The decision is made from the point's coordinates, not from the event's target:
+   the platform snaps a touch near an edge to the nearest clickable element, so a press in the
+   side strip arrives with the card itself as its target. */
 (function(){
   var SEL = '.DB-sheet, .DB-card, .DB-hero, .DB-bars';
   function frame(){
@@ -4369,14 +4398,12 @@ html.tz-fslock .VP-expand { display: none !important; }
     if (!f) return;
     var t = point(e);
     if (!t) return;
-    var target = e.target;
-    if (target && target.closest && target.closest(SEL + ', .DB-x')) return;   /* on the card or its parts */
     var b = f.box;
-    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;
+    if (t.clientX >= b.l && t.clientX <= b.r && t.clientY >= b.t && t.clientY <= b.b) return;  /* inside the card */
     var x = f.m.querySelector('.DB-x');
     if (x) { try { x.click(); } catch(err){} }
   }
   document.addEventListener('pointerdown', outsideClose, true);
   document.addEventListener('touchstart', outsideClose, {capture: true, passive: true});
-})();
-</script></body></html>
+})();</script>
+</body></html>

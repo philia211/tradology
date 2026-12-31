@@ -1,0 +1,15 @@
+# secrets and build output never enter this repository
+*.jks
+*.keystore
+.vault/
+.env
+.env.*
+**/node_modules/
+app/out/
+app/dex/
+app/obj/
+app/gen/
+*.apk
+*.aab
+*.idsig
+.DS_Store

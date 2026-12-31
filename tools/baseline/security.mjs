@@ -189,11 +189,12 @@ add(18, 'no-logging', 'No logging of user data', 'applied', !/Log\.[vdiew]\(/.te
       seedStamp = m ? m[0] : '';
       if (!seedStamp) note = 'the seed copy carries no stamp';
       else if (!declared) note = 'the APK does not declare the build its seed carries';
-      else if (declared !== seedStamp) note = 'seed ' + seedStamp + ' but the APK declares ' + declared;
+      else if (Number(seedStamp) < Number(declared)) note = 'seed ' + seedStamp + ' is older than the build the APK declares, ' + declared;
       else note = 'seed ' + seedStamp + ', declared by the APK; live build ' + buildStamp;
     }
   } catch (e) { note = note || 'the seed could not be read'; }
-  const ok = !!declared && declared === seedStamp;
+  /* the risk is an OLD seed, never a newer one: the APK's copy may be ahead of what it declares */
+  const ok = !!declared && !!seedStamp && Number(seedStamp) >= Number(declared);
   add(22, 'seed', 'Offline copy integrity', 'applied', ok, note);
 }
 /* 23 — deep links */

@@ -110,11 +110,15 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
     e-mail addresses and machine paths (three machine paths were found and removed before the repo
     was made public).
 26. **Pre-publish gate — Applied.** `tools/baseline/publish.sh` runs the gate and refuses to
-   upload on any failure. The gate is **83 checks**: 56 locked design details (the chart-bar press
+   upload on any failure. The gate is **90 checks**: 62 locked design details (the chart-bar press
    stays on the column and never reaches the number, the number keeps no box of its own — measured
    as a pixel inside the label equal to the pixel just outside it — a press inside the card never
-   closes the sheet, both sheet close paths, every screen surface) and the **27 security points in
-   this file**, run automatically by `tools/baseline/security.mjs`. Proven with deliberate breaks.
+   closes the sheet while any press outside it does, on every side and after a bar press, the
+   password save button exists only for a real change, and the field keeps its rect), the **27
+   security points in this file**, and **app.refresh**, which loads the site the way the installed
+   shell loads it (its own fetch path, a cold WebView cache and a warm one) and refuses the publish
+   if any path serves an older build or if the page cannot notice a new build on its own. Proven
+   with deliberate breaks.
 27. **Security bundle — this file.** Updated with every publish; a failing item blocks the publish.
 
 **Current status: 26 applied, 1 N/A (uploads), 0 open — 27 of 27 accounted for.**

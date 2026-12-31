@@ -41,6 +41,17 @@ let sec = null, secFailed = [];
   secFailed = sec.points.filter(p => !p.ok);
 }
 
+/* app.refresh: the app he already has must receive the build that was just published, on every
+   path the shell can take (its own fetch, a cold WebView cache, a warm one), and must never be
+   served the offline seed while it has a connection. A publish that cannot be seen is refused. */
+let refresh = null;
+{
+  const want = dir ? (readFileSync(join(dir, 'build.json'), 'utf8').match(/"build":\s*"(\d+)"/) || [,''])[1]
+                   : (await (await fetch(base + '/build.json', { cache: 'no-store' })).json()).build;
+  const r = spawnSync('node', [join(HERE, 'refresh.cjs'), base, want], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 180000 });
+  try { refresh = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch { refresh = null; }
+}
+
 if (server) { try { server.kill(); } catch {} }
 const diffs = [];
 for (const [k, want] of Object.entries(LOCKED)) {
@@ -52,9 +63,12 @@ if (secFailed.length) {
   console.log('GATE: REFUSED — ' + secFailed.length + ' security point(s) failed');
   for (const p of secFailed) console.log('  ✗ point ' + p.n + ' ' + p.id + ': ' + p.detail);
 }
-if (diffs.length === 0 && secFailed.length === 0) {
+if (refresh && !refresh.ok) {
+  console.log('GATE: REFUSED — app.refresh: ' + refresh.note);
+}
+if (diffs.length === 0 && secFailed.length === 0 && refresh && refresh.ok) {
   console.log('GATE: clean — ' + Object.keys(LOCKED).length + ' locked details match, ' +
-    sec.summary.passed + '/' + sec.summary.total + ' security points pass');
+    sec.summary.passed + '/' + sec.summary.total + ' security points pass, app.refresh serves ' + refresh.want + ' on every path');
   if (extra.length) console.log('       (unlocked, not checked: ' + extra.join(', ') + ')');
   process.exit(0);
 }

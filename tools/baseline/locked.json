@@ -1,0 +1,69 @@
+{
+ "page.htmlBg": "rgb(208, 225, 242)",
+ "page.bodyBg": "rgb(208, 225, 242)",
+ "hero.bg": "rgb(34, 58, 94)",
+ "hero.radius": "16px",
+ "card.bg": "rgb(255, 255, 255)",
+ "card.radius": "16px",
+ "actrow.radius": "12px",
+ "actrow.bg": "rgb(243, 248, 253)",
+ "actrow.padding": "7px 11px",
+ "actname.ws": "normal",
+ "stagger.count": 1,
+ "modal.bg": "rgba(34, 58, 94, 0.62)",
+ "modal.anim": "A-fadeIn",
+ "sheet.bg": "rgb(243, 248, 253)",
+ "sheet.radius": "18px",
+ "sheet.anim": "A-sheetIn",
+ "track.bg": "rgb(208, 225, 242)",
+ "track.radius": "10px",
+ "fill.bg": "rgb(77, 121, 168)",
+ "bar.press.bg": "rgba(0, 0, 0, 0)",
+ "bar.press.transform": "matrix(0.988, 0, 0, 0.988, 0, 0)",
+ "bar.press.filter": "brightness(0.97)",
+ "avatar.radius": "999px",
+ "avatar.bg": "rgba(0, 0, 0, 0)",
+ "avatar.size": 140,
+ "avatar.press.bg": "rgba(208, 225, 242, 0.16)",
+ "avatar.press.radius": "999px",
+ "dash.surface": [
+  "rgb(34, 58, 94)",
+  "16px"
+ ],
+ "dash.rows": 2,
+ "dash.err": 0,
+ "courses.surface": [
+  "rgba(0, 0, 0, 0)",
+  "12px"
+ ],
+ "courses.rows": 42,
+ "courses.err": 0,
+ "glossary.surface": [
+  "rgb(255, 255, 255)",
+  "0px"
+ ],
+ "glossary.rows": 42,
+ "glossary.err": 0,
+ "brokers.surface": null,
+ "brokers.rows": 0,
+ "brokers.err": 0,
+ "tools.surface": null,
+ "tools.rows": 0,
+ "tools.err": 0,
+ "tick.count": 14,
+ "star.count": 2,
+ "vid.count": 2,
+ "tick.box": [
+  32,
+  32,
+  "0px"
+ ],
+ "star.box": [
+  28,
+  28,
+  "9px"
+ ],
+ "tick.cls": "T1-n",
+ "star.cls": "T1-b",
+ "errors": 0
+}

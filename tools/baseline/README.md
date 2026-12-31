@@ -1,0 +1,32 @@
+# Locked baseline and publish gate — Tradology
+
+What this is: the approved look of each screen, stored as numbers in this folder, plus a gate
+that measures a build and refuses to publish when any of those numbers changed.
+
+Files
+- `locked.json` — 35 measured details of the approved build (colours, radii, paddings, press
+  behaviour, sheet motion, tick/star boxes, stagger count, page-error count).
+- `probe.js` — drives the real page in Chrome at 390x845 DPR2 with touch, signs in, opens the
+  progress page, the chart sheet, a pressed bar, the account page and a pressed avatar, a lesson
+  page, and prints the measurements as one JSON object.
+- `gate.mjs` — runs the probe against a build directory (served locally) or a live URL and
+  compares every key with `locked.json`. Exit 0 clean, 1 refused with the diff named, 2 error.
+- `publish.sh <dir>` — runs the gate, and only then deploys to Cloudflare Pages. If the gate
+  refuses, nothing is uploaded.
+- `renders/` — the approved screenshots that go with the numbers.
+
+Locked details (what the gate protects)
+- the seven blues on the page, cards, hero, sheet, tracks and fills
+- the press on the chart bars: transparent bar, dip `scale(.988)`, `brightness(.97)`
+- the press on the avatar: circular, tint confined to the circle
+- the sheet open motion (`A-fadeIn` / `A-sheetIn`) and the sheet geometry (18px, 243,248,253)
+- the card geometry (16px, white) and the hero (16px, navy)
+- the activity rows: 12px radius, 7px 11px padding, pale face, title wraps
+- the ✓ and ★ boxes next to the videos
+- the stagger entrance count and zero page errors
+
+Changing any of these needs his explicit approval; then the new numbers are re-locked here in
+the same commit as the change, so the diff is visible.
+
+Proven: a scratch copy with the pale `.DB-bar:active` rule put back is refused with
+`✗ bar.press.bg: locked "rgba(0, 0, 0, 0)" → build has "rgb(208, 225, 242)"`.

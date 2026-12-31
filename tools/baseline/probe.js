@@ -211,12 +211,16 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  const vNatural=await vstate();
  await p.evaluate(()=>{const b=document.querySelector('.VP-expand'); if(b) b.click();}); await sleep(900);
  const vBig=await vstate();
+ out['video.motion.open']=await p.evaluate(()=>{const v=document.querySelector('.VP.tz-vfull'); return v?getComputedStyle(v).transition:null;});
+ out['video.scrim']=await p.evaluate(()=>{const c=document.getElementById('tz-vcatch'); if(!c) return null; const cs=getComputedStyle(c); return cs.backgroundColor+' | '+cs.transition;});
  await p.goBack(); await sleep(800);
  const vBack=await vstate();
  await p.evaluate(()=>{const b=document.querySelector('.VP-expand'); if(b) b.click();}); await sleep(800);
  const vBig2=await vstate();
  const vCloseBox=await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(!c) return null; const r=c.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];});
- await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(c) c.click();}); await sleep(800);
+ await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(c) c.click();});
+ out['video.motion.close']=await p.evaluate(()=>{const v=document.querySelector('.VP'); return v?getComputedStyle(v).transition:null;});
+ await sleep(800);
  const vClose=await vstate();
  out['video.enlarge']=JSON.stringify({natural:vNatural.rect, big:vBig.rect, back:vBack.rect, close:vClose.rect});
  out['video.full']=!!vBig.full && JSON.stringify(vBig.rect)==='[0,0,390,845]';
@@ -224,6 +228,14 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  out['video.closedByClose']=!vClose.full && JSON.stringify(vClose.rect)===JSON.stringify(vNatural.rect);
  out['video.samePlayer']=(vBig.iframeMark==='kept');
  out['video.closeBox']=JSON.stringify(vCloseBox);
+ /* reduced motion: instant, as the Ombak source does */
+ await p.emulateMediaFeatures([{name:'prefers-reduced-motion', value:'reduce'}]);
+ await p.evaluate(()=>{const b=document.querySelector('.VP-expand'); if(b) b.click();}); await sleep(700);
+ out['video.reduced.instant']=await p.evaluate(()=>{const v=document.querySelector('.VP.tz-vfull'); if(!v) return false;
+   const cs=getComputedStyle(v); return cs.transitionProperty==='none' || parseFloat(cs.transitionDuration)===0;});
+ out['video.reduced.full']=await p.evaluate(()=>{const v=document.querySelector('.VP'); return v?v.classList.contains('tz-vfull'):null;});
+ await p.evaluate(()=>{const c=document.getElementById('tz-vclose'); if(c) c.click();}); await sleep(700);
+ await p.emulateMediaFeatures([]);
  /* 31 Dec (owner): a build change must never reload the page while a sheet is open */
  await p.evaluate(()=>{location.hash='#/progress';}); await sleep(1900);
  await p.setRequestInterception(true);

@@ -85,5 +85,10 @@
  "video.samePlayer": true,
  "video.closeBox": "[340,14,36,36]",
  "refresh.guard.sheetStays": true,
- "refresh.guard.appliesAfterClose": true
+ "refresh.guard.appliesAfterClose": true,
+ "video.motion.open": "transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1)",
+ "video.motion.close": "transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1)",
+ "video.scrim": "rgba(34, 58, 94, 0.62) | opacity 0.42s cubic-bezier(0.2, 0.8, 0.2, 1)",
+ "video.reduced.instant": true,
+ "video.reduced.full": true
 }

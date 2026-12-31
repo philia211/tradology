@@ -27,6 +27,10 @@ Locked details (what the gate protects)
   dimmed with it), the same player node rotated in landscape (never a second iframe), the ✕
   36x36 at `[340,14,36,36]` in the top-right of the covered area, and back or ✕ returning the
   player to its card `[31,252,328,185]`
+- the enlarged view's motion, taken from Ombak UI's Expand Card (MIT): a FLIP on the player's own
+  box from the card's rectangle to the full-screen one and back, `transform 420ms
+  cubic-bezier(0.2, 0.8, 0.2, 1)` in both directions, the navy scrim fading over the same 420ms,
+  and instant under `prefers-reduced-motion: reduce`
 - the stagger entrance count and zero page errors
 - the refresh watcher: a new build is noticed on a timer and on the first touch, and the reload it
   triggers never happens while a sheet or the gate is open — the update waits and applies the

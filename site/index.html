@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798744845232"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798745439919"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4397,7 +4397,9 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .main .T1-player .VP.tz-vfull iframe,.root .main .VP.tz-vfull iframe,.VP.tz-vfull iframe{position:absolute !important;top:50% !important;left:50% !important;
   width:100vh !important;height:100vw !important;max-width:none !important;max-height:none !important;
   border:0 !important;transform:translate(-50%,-50%) rotate(90deg) !important;transform-origin:center center !important}
-#tz-vcatch{position:fixed;inset:0;z-index:490;background:rgba(34,58,94,.62);opacity:0;pointer-events:none;transition:opacity 220ms ease}
+#tz-vcatch{position:fixed;inset:0;z-index:490;background:rgba(34,58,94,.62);opacity:0;pointer-events:none;
+  transition:opacity 420ms cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){#tz-vcatch{transition:none}}
 #tz-vcatch.on{opacity:1;pointer-events:none}
 #tz-vclose{position:fixed;top:14px;right:14px;z-index:900;width:36px;height:36px;border-radius:50%;border:0;
   background:#F3F8FD;color:#223A5E;font-size:15px;font-weight:800;line-height:36px;text-align:center;
@@ -4411,6 +4413,12 @@ html.tz-fslock .VP-expand { display: none !important; }
    so the video keeps playing with its position intact. Nothing behind it rotates or shifts. */
 (function(){
   var CLS='tz-vfull', cur=null, origin=null, busy=false, pushed=false, scrollLocked=null;
+  /* 31 Dec (owner): the motion is the Expand Card FLIP from Ombak UI (MIT): the player's own box
+     travels from the card's rectangle to the full-screen rectangle and back, 420ms
+     cubic-bezier(.2,.8,.2,1) both ways, the scrim fading over the same 420ms. Reduced motion is
+     instant, as the source does. */
+  var EASE='cubic-bezier(.2,.8,.2,1)', DUR=420;
+  function reduced(){ try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } }
   function landscape(){
     var W=window.innerWidth, H=window.innerHeight;
     var maxW=H, maxH=W, w=maxW, h=Math.round(w*9/16);
@@ -4438,6 +4446,7 @@ html.tz-fslock .VP-expand { display: none !important; }
   function restoreClip(saved){ (saved||[]).forEach(function(t){ t[0].style.overflow=t[1]||''; t[0].style.overflowY=t[2]||''; }); }
   function enlarge(box, card){
     if(cur||!box) return;
+    var reduce=reduced();
     /* The player's own requestFullscreen was tried: in a browser it is granted and fills a portrait
        screen, which is not landscape; in the APK's WebView the shell implements no custom view, so it
        is refused. Either way it does not give the landscape view he asked for, so the rotated layout
@@ -4471,7 +4480,7 @@ html.tz-fslock .VP-expand { display: none !important; }
       box.style.transform='translate('+(cf.x-cx0)+'px,'+(cf.y-cy0)+'px) rotate(0deg) scale('+s0+')';
     } else { box.style.transform='translate('+endTx+'px,'+endTy+'px) rotate(0deg) scale(1)'; }
     void box.offsetWidth;
-    box.style.transition='transform 420ms cubic-bezier(.22,.61,.36,1)';
+    box.style.transition = reduce ? 'none' : ('transform 420ms ' + EASE);
     requestAnimationFrame(function(){ box.style.transform='translate('+endTx+'px,'+endTy+'px) rotate(0deg) scale(1)'; });
     scrollLocked=document.documentElement.style.overflow;
     document.documentElement.style.overflow='hidden';
@@ -4490,12 +4499,13 @@ html.tz-fslock .VP-expand { display: none !important; }
   }
   function close(fromBack){
     if(!cur||busy) return;
+    var reduce=reduced();
     var box=cur; busy=true;
     var card=document.querySelector('.T1-vid.playing') || document.querySelector('.T1-vid');
     var to=card?card.getBoundingClientRect():null;
     var rb=box.getBoundingClientRect();
     var cx0=rb.x+rb.width/2, cy0=rb.y+rb.height/2;
-    box.style.transition='transform 300ms cubic-bezier(.22,.61,.36,1)';
+    box.style.transition = reduce ? 'none' : ('transform 420ms ' + EASE);
     if(to){ var cf={x:to.x+to.width/2, y:to.y+to.height/2};
       box.style.transform='translate('+(cf.x-cx0)+'px,'+(cf.y-cy0)+'px) rotate(0deg) scale('+(to.width/rb.width)+')'; }
     setTimeout(function(){
@@ -4511,7 +4521,7 @@ html.tz-fslock .VP-expand { display: none !important; }
       document.removeEventListener('pointerdown', onDown, true);
       if(pushed && !fromBack){ pushed=false; try { history.back(); } catch(e){} } else { pushed=false; }
       setTimeout(function(){ if(box) box.style.transition=''; }, 40);
-    }, 310);
+    }, reduce ? 0 : 430);
   }
   function onDown(e){ if(!cur||busy) return; var t=e.target;
     if(t && t.id==='tz-vclose') return;

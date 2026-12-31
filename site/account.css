@@ -1584,3 +1584,57 @@ html.tz-fslock .VP-expand { display: none !important; }
 .root .PG-wrap.DB .DB-pmeta {
   align-self: center;
 }
+
+
+/* ---------- 31 Dec: the press lives on the column only ----------
+   The bar itself paints nothing in any state; the pressed tint goes on the track, and the
+   digits sit on the sheet's own colour so no ancestor's press can show behind them. */
+.root .PG-wrap.DB .DB-modal.chart .DB-bar,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-track {
+  background: #9FC0E3 !important;
+  border-color: transparent !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-blab {
+  position: relative;
+  z-index: 1;
+  background: #F3F8FD !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  background: #F3F8FD !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
+  transform: none !important;
+  filter: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  color: #4D79A8 !important;
+  -webkit-text-fill-color: #4D79A8 !important;
+  opacity: 1 !important;
+  font-weight: inherit !important;
+}

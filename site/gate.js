@@ -43,6 +43,40 @@
   }
   function normUser(v){ return (v || '').trim().replace(/^@+/, '').toLowerCase(); }
 
+  /* ---------- password storage (31 Dec) ----------
+     New records are Argon2id (RFC 9106, m=19 MiB, t=3, p=1 — the OWASP baseline) through the
+     hash-wasm library shipped with the page. A record written by the old PBKDF2 scheme still
+     signs him in exactly as before, and is upgraded to Argon2id at that moment, so nobody is
+     locked out and nothing he has on the device changes. The encrypted copy that lets him view
+     his own password is untouched. */
+  function argonReady(){ return !!(window.hashwasm && window.hashwasm.argon2id && window.hashwasm.argon2Verify); }
+  function argon(pw, saltB64){
+    if (!argonReady()) return Promise.resolve(null);
+    return window.hashwasm.argon2id({
+      password: pw, salt: unb64(saltB64), parallelism: 1, iterations: 3,
+      memorySize: 19456, hashLength: 32, outputType: 'encoded'
+    }).then(function(enc){
+      return {scheme: 'argon2id', hash: String(enc), salt: saltB64, at: Date.now()};
+    }).catch(function(){ return null; });
+  }
+  function verifyPass(pw, a){
+    if (a.scheme === 'argon2id' && argonReady()) {
+      return window.hashwasm.argon2Verify({password: pw, hash: a.hash})
+        .then(function(){ return true; }, function(){ return false; });
+    }
+    return hash(pw, a.salt, a.iter || 120000).then(function(h){ return h === a.hash; });
+  }
+  function upgradePass(a, pw){
+    if (a.scheme === 'argon2id' || !argonReady()) return Promise.resolve(null);
+    var s = salt();
+    return argon(pw, s).then(function(rec){
+      if (!rec) return null;
+      rec.name = a.name; rec.user = a.user; rec.photo = a.photo || '';
+      write(KEY, rec);
+      return rec;
+    });
+  }
+
   /* ---------- the two forms ---------- */
   function field(cls, label, inner){
     var el = document.createElement('label');
@@ -163,9 +197,10 @@
     var u = normUser(userEl.value), p = passEl.value;
     if (!u || !p) return fail('دخل اسم المستخدم وكلمة المرور.');
     if (u !== a.user) { passEl.value = ''; try { passEl.focus(); } catch(e){} return fail('اسم المستخدم أو كلمة المرور غير صحيحة.'); }
-    hash(p, a.salt, a.iter || 120000).then(function(h){
-      if (h !== a.hash) { passEl.value = ''; try { passEl.focus(); } catch(e){} return fail('اسم المستخدم أو كلمة المرور غير صحيحة.'); }
-      grant(a, p);
+    verifyPass(p, a).then(function(ok){
+      if (!ok) { passEl.value = ''; try { passEl.focus(); } catch(e){} return fail('اسم المستخدم أو كلمة المرور غير صحيحة.'); }
+      // a record made with the old scheme is upgraded here, once, with the password he just typed
+      upgradePass(a, p).then(function(a2){ grant(a2 || a, p); }, function(){ grant(a, p); });
     }).catch(function(){ fail('ما قدرناش نتحققو. عاود.'); });
   }
 
@@ -181,9 +216,12 @@
     if (p1 !== p2) return fail('كلمتا المرور غير متطابقتين.');
     errEl.classList.remove('on');
     var s = salt(), iter = 120000, prev = acct() || {};
-    hash(p1, s, iter).then(function(h){
-      grant({name: nm, user: un, salt: s, iter: iter, hash: h, photo: prev.photo || '', at: Date.now()}, p1);
-    }).catch(function(){ fail('ما قدرناش نحفظو. عاود.'); });
+    argon(p1, s).then(function(rec){
+      if (rec) { rec.name = nm; rec.user = un; rec.photo = prev.photo || ''; rec.at = Date.now(); return rec; }
+      return hash(p1, s, iter).then(function(h){
+        return {name: nm, user: un, salt: s, iter: iter, hash: h, photo: prev.photo || '', at: Date.now()};
+      });
+    }).then(function(rec){ grant(rec, p1); }).catch(function(){ fail('ما قدرناش نحفظو. عاود.'); });
   }
 
   function submit(){

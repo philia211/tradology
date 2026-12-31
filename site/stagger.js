@@ -78,3 +78,22 @@
   });
   mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open']});
 })();</script>
+
+/* 31 Dec: any tap outside the chart sheet's own frame closes it, whatever element happens to
+   be under the finger (the dimmed page, a fade layer, an overflowing tip). The close goes
+   through the sheet's own ✕, so the closing motion is the one it always had. */
+(function(){
+  function outsideClose(e){
+    var sheet = document.querySelector('.DB-modal .DB-sheet');
+    if (!sheet) return;
+    var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    if (typeof t.clientX !== 'number') return;
+    var r = sheet.getBoundingClientRect();
+    if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) {
+      var x = document.querySelector('.DB-modal .DB-x');
+      if (x) { try { x.click(); } catch(err){} }
+    }
+  }
+  document.addEventListener('pointerdown', outsideClose, true);
+  document.addEventListener('touchstart', outsideClose, {capture: true, passive: true});
+})();

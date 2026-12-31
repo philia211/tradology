@@ -2,3 +2,21 @@
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
   Pragma: no-cache
   Expires: 0
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com https://*.googleusercontent.com; font-src 'self' data: blob: https://fonts.gstatic.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self' blob:; media-src 'self' blob: https://*.googlevideo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Access-Control-Allow-Origin: https://trading-from-zero-efh.pages.dev
+  Vary: Origin
+
+/*.map
+  Cache-Control: no-store
+  Content-Type: text/plain; charset=utf-8
+
+/.git/*
+  Content-Type: text/plain; charset=utf-8
+
+/.env*
+  Content-Type: text/plain; charset=utf-8

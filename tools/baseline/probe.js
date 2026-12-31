@@ -1,6 +1,7 @@
 /* measures the locked details of the app; prints one flat JSON object */
 const puppeteer=require(process.env.PUPPETEER_MODULE||'puppeteer-core');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const waitFor=async(p,sel,ms=4000)=>{const t=Date.now();while(Date.now()-t<ms){const ok=await p.evaluate(s=>!!document.querySelector(s),sel);if(ok)return true;await sleep(150);}return false;};
 const BASE=process.argv[2];
 if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
 (async()=>{
@@ -42,14 +43,34 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
      'track.bg':cs(q('.DB-track')).backgroundColor,
      'track.radius':cs(q('.DB-track')).borderTopLeftRadius,
      'fill.bg':cs(q('.DB-track i')).backgroundColor};}));
+ // the label of a chart bar must not change paint or geometry while the bar is pressed,
+ // and no ancestor between it and .DB-bars may gain a background
+ const labInfo=()=>p.evaluate(()=>{const b=document.querySelectorAll('.DB-bar')[3];const l=b.querySelector('.DB-blab');
+   const c=getComputedStyle(l); const r=l.getBoundingClientRect();
+   const chain=[]; let n=b;
+   while(n && !n.classList.contains('DB-bars')){ const cc=getComputedStyle(n); chain.push((n.className||n.tagName)+':'+cc.backgroundColor+'/'+cc.borderTopColor+'/'+cc.boxShadow.slice(0,12)); n=n.parentElement; }
+   return {bg:c.backgroundColor, color:c.color, border:c.borderTopWidth+' '+c.borderTopColor, shadow:c.boxShadow, transform:c.transform,
+     rect:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)], chain:chain.join('|')};});
+ const labIdle=await labInfo();
  const pos=await p.evaluate(()=>{const r=document.querySelectorAll('.DB-bar')[3].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height*0.7};});
  await p.mouse.move(pos.x,pos.y); await p.mouse.down(); await sleep(240);
  Object.assign(out, await p.evaluate(()=>{const c=getComputedStyle(document.querySelectorAll('.DB-bar')[3]);
    return {'bar.press.bg':c.backgroundColor,'bar.press.transform':c.transform,'bar.press.filter':c.filter};}));
+ const labPressed=await labInfo();
+ out['bar.label.idle']=JSON.stringify(labIdle);
+ out['bar.label.pressed']=JSON.stringify(labPressed);
  await p.mouse.up(); await sleep(300);
+ // close paths: the X and the backdrop, each must close with the sheet's own motion
  await p.evaluate(()=>{const x=document.querySelector('.DB-x'); if(x) x.click();}); await sleep(600);
+ const closeByX = !(await p.evaluate(()=>!!document.querySelector('.DB-modal')));
+ await p.evaluate(()=>{const h=document.querySelector('.DB-hero'); if(h) h.click();}); await sleep(900);
+ const geo=await p.evaluate(()=>{const s=document.querySelector('.DB-sheet').getBoundingClientRect();return {top:s.top};});
+ await p.mouse.click(195, Math.max(20, geo.top-60)); await sleep(700);
+ const closeByBackdrop = !(await p.evaluate(()=>!!document.querySelector('.DB-modal')));
+ out['close.byX']=closeByX; out['close.byBackdrop']=closeByBackdrop;
  await p.evaluate(()=>{const m=document.querySelector('.top-menu');if(m)m.click();}); await sleep(500);
- await p.evaluate(()=>{const s=document.querySelector('.side .side-brand'); if(s) s.click();}); await sleep(1600);
+ await p.evaluate(()=>{const s=document.querySelector('.side .side-brand'); if(s) s.click();});
+ await waitFor(p,'.tz-pc-photo.tz-pc-av',5000); await sleep(400);
  Object.assign(out, await p.evaluate(()=>{const cs=e=>e?getComputedStyle(e):null;const e=document.querySelector('.tz-pc-photo.tz-pc-av');
    return {'avatar.radius':e?cs(e).borderTopLeftRadius:null,'avatar.bg':e?cs(e).backgroundColor:null,'avatar.size':e?Math.round(e.getBoundingClientRect().width):null};}));
  const avPos=await p.evaluate(()=>{const e=document.querySelector('.tz-pc-photo.tz-pc-av'); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};});
@@ -67,7 +88,11 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
      o[k+'.err']=document.querySelectorAll('.err,.error-boundary').length;
      return o;},k,sel));
  }
- await p.evaluate(()=>{location.hash='#/step/2/lesson/1';}); await sleep(2600);
+ await p.evaluate(()=>{location.hash='#/step/2/lesson/1';}); await sleep(2200);
+ if(!(await waitFor(p,'.v-acts .tick',2500))){
+   await p.evaluate(()=>{const r=document.querySelector('.T1-row,.D1-row,.ls-row'); if(r) r.click();}); await sleep(1200);
+   await waitFor(p,'.v-acts .tick',2500);
+ }
  Object.assign(out, await p.evaluate(()=>{const cs=e=>getComputedStyle(e);const t=document.querySelector('.tick'), s2=document.querySelector('.tick.bm');
    const box=e=>{if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height),cs(e).borderTopLeftRadius];};
    const scan=(ch)=>[...document.querySelectorAll('button,span,i,b')].filter(e=>e.children.length===0&&e.textContent.trim()===ch);

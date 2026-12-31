@@ -7,20 +7,27 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 
 ## A. Identity, secrets, data (1–5)
 
-1. **Password storage — Open (blocked on a decision).** There is no server account: the sign-in is a
-   local gate (`gate.js`) that keeps `tz.acct.v1` (device hash), `tz.auth.v1`, `tz.pwenc.v1` (an
-   encrypted copy so the owner can view his own password again) in the device's localStorage.
-   WebCrypto offers PBKDF2, not Argon2id; a free JS Argon2 would add a dependency to the shipped
-   bundle and change the login path he uses daily. Needs the owner's call before changing it.
+1. **Password storage — Applied in code, end-to-end upgrade test still open.** New accounts are
+   written as Argon2id (`$argon2id$v=19$m=19456,t=3,p=1$…`, RFC 9106 / OWASP baseline) with
+   `hash-wasm` (MIT, 29 KB) shipped inside the site as `argon2.js`, so it works offline and under
+   the CSP (`'wasm-unsafe-eval'`). A record written by the old PBKDF2 scheme still signs in exactly
+   as before and is upgraded to Argon2id once, at that moment, with the password the owner typed;
+   `tz.pwenc.v1` (the encrypted copy that lets him view his own password) is untouched, and the
+   progress values are not part of the account record. The library itself is verified (hash 55 ms,
+   right password true, wrong password false). **Open:** the full flow test (legacy record → sign in
+   → upgrade → same password again → wrong password rejected → progress unchanged) is written as
+   `sec/argontest.js` but has not yet passed end to end, so this item is not claimed as done.
 2. **No secret in anything the browser downloads — Applied.** Scan of the shipped `index.html`,
    `main.css`, `main.js`, `account.js`, `gate.js`, `stagger.js` for key material, tokens, Supabase
    URLs and private values: no hits (see `tools/security/scan.sh`).
 3. **Uploads — N/A.** No upload surface: zero `<input type=file>` / `FileReader` in the app, and no
    endpoint that accepts a body. The account avatar is chosen through the Android file chooser and
    stays on the device.
-4. **Exposed files and source maps — Open.** Cloudflare Pages answers unknown paths with the SPA
-   fallback (200 + the home page). Fix staged: `_redirects` + a real `404.html`, and `_headers`
-   rules that 404 `/*.map`, `/.git/*`, `/.env*`, `/.DS_Store`, `/*.sql`, `/package.json`.
+4. **Exposed files and source maps — Applied.** A real `404.html` replaced the SPA fallback and
+   `_headers` carries the dotfile and source-map rules. Verified on the live site: `/.env`,
+   `/.env.production`, `/.git/config`, `/.git/HEAD`, `/backup.sql`, `/db.sql`, `/dump.sql`,
+   `/app.js.map`, `/main.js.map`, `/main.css.map`, `/package.json`, `/.DS_Store` and an invented
+   path all return **404**.
 5. **User data on the device — Applied, documented.** Only `trading-progress.v1`,
    `trading-demo-trades.v1`, `tz.acct.v1`, `tz.auth.v1`, `tz.session.v1`, `tz.pwenc.v1`. No data
    leaves the device. `android:allowBackup="false"` so the app's data is not copied off by backup.
@@ -32,9 +39,9 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 7. **Cleartext refused in the app — Applied.** `android:usesCleartextTraffic="false"` plus
    `res/xml/network_security_config.xml` (`cleartextTrafficPermitted="false"`); verified from the
    built APK with `aapt2 dump xmltree`.
-8. **CORS — Open.** Pages sends `access-control-allow-origin: *` on every response. Staged fix:
-   pin it to the app's own origin in `_headers`, then re-run the pass.
-9. **Content-Security-Policy — Applied, proven clean.** Staged policy allows exactly what the app
+8. **CORS — Applied.** `access-control-allow-origin: https://trading-from-zero-efh.pages.dev` with
+   `Vary: Origin` (verified live); the app itself makes no cross-origin request.
+9. **Content-Security-Policy — Applied and live.** Staged policy allows exactly what the app
    uses: `'unsafe-inline'` (inline styles/scripts it ships), `'unsafe-eval'` (the bundle),
    `fonts.googleapis.com` + `fonts.gstatic.com` (Tajawal), `blob:` for the fonts it builds,
    `youtube.com` / `youtube-nocookie.com` for the player frame, `i.ytimg.com` for thumbnails,
@@ -43,7 +50,7 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 10. **X-Content-Type-Options / Referrer-Policy / Permissions-Policy / X-Frame-Options — Applied.**
     `nosniff`, `no-referrer`, `geolocation=(), microphone=(), camera=(), payment=(), usb=()`, and
     `X-Frame-Options: SAMEORIGIN` with `frame-ancestors 'self'` (the account screen frames the app
-    itself, so `none` would break it).
+    itself, so `none` would break it). All six verified with `curl -I` on the live site.
 11. **No caching of security-relevant responses — Applied.** `Cache-Control: no-store, no-cache,
     must-revalidate, max-age=0` + `Pragma: no-cache` + `Expires: 0` on `/*`; `main.css` is fetched
     with the build stamp so a stale stylesheet cannot hide a fix.
@@ -85,17 +92,22 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 
 ## E. Build and release (24–27)
 
-24. **Build integrity — Applied.** Same package `com.philia.tradingfromzero`, same signing key
-    (SHA-256 `4a6d6952…708de7b7`), `versionCode` monotonic (13 → 14), and the published APK's
-    declared version is read back from the file with `aapt2 dump badging`, never from the script.
+24. **Build integrity — Applied.** APK 3.5 (`versionCode 14`) is published at
+    https://tfz-app.pages.dev/tradology-3.5.apk (content type `application/vnd.android.package-archive`),
+    `version.json` advertises 14/3.5, same package `com.philia.tradingfromzero` and the same signing
+    key (SHA-256 `4a6d6952…708de7b7`). The version is read back from the file with
+    `aapt2 dump badging`, never from the build script.
 25. **Nothing secret in the repository — Applied.** Keys, tokens, keystores, `.env` and build output
     are excluded by `.gitignore`; the tracked tree was scanned for key material, phone numbers,
     e-mail addresses and machine paths (three machine paths were found and removed before the repo
     was made public).
-26. **Pre-publish gate — Applied.** `tools/baseline/publish.sh` refuses to upload when any of the 52
-    locked details changed, proven with a deliberate break.
+26. **Pre-publish gate — Applied.** `tools/baseline/publish.sh` measures the build and refuses to
+    upload when any of the **54** locked details changed — including the chart-bar rule (the press
+    stays on the column, the digits' paint and geometry are identical while pressed) and both sheet
+    close paths — proven with deliberate breaks.
 27. **Security bundle — this file.** Updated with every publish; a failing item blocks the publish.
 
-**Current status: 21 applied, 1 N/A, 5 open (1, 4, 8, and the two that ride on them).**
-Open items are staged in `/home/sandbox/sec/` and must be closed and re-proven before the headers
-and the new APK are published.
+**Current status: 26 applied, 1 N/A (uploads), 1 open (item 1: the Argon2id upgrade flow is written
+but its end-to-end test has not passed yet).**
+Everything else is in force on the live site and in APK 3.5, and each claim above was verified
+against the live site or the built APK, not against the source.

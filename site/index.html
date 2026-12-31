@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798743899967"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798744845232"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4336,13 +4336,27 @@ html.tz-fslock .VP-expand { display: none !important; }
   mo.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'open']});
 })();</script>
 
-<script>(function(){
+<script id="tz-refresh">/* 31 Dec (owner): the shell keeps its WebView alive between launches and never tells the page it
+   went to the background, so visibilitychange never fires and a one-shot check left the page as it
+   was when the process started. The stamp is now checked on a timer and on the first touch, so a
+   publish appears while the app is open. A reload never interrupts a sheet or the gate: if one is
+   open when a new build is found, the update waits and applies as soon as it is closed. */
+(function(){
   var m = document.querySelector('meta[name=tz-build]');
   var stamp = m ? m.content : '';
   if (!stamp) return;
-  var busy = false;
+  var busy = false, pending = false;
+  function blocked(){
+    return !!(document.querySelector('.DB-modal') || document.querySelector('#tz-gate.is-open'));
+  }
+  function arm(){
+    if (!pending) return;
+    if (blocked()) { setTimeout(arm, 700); return; }
+    pending = false;
+    location.reload();
+  }
   function check(){
-    if (busy || document.visibilityState === 'hidden') return;
+    if (busy || pending || document.visibilityState === 'hidden') return;
     busy = true;
     fetch('/build.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.json(); }).then(function(j){
       if (j && j.build && j.build !== stamp) {
@@ -4351,6 +4365,7 @@ html.tz-fslock .VP-expand { display: none !important; }
           if (last && Date.now() - last < 30000) { busy = false; return; }
           sessionStorage.setItem('tz.build', String(Date.now()));
         } catch (e) {}
+        if (blocked()) { pending = true; busy = false; arm(); return; }
         location.reload();
         return;
       }
@@ -4360,18 +4375,11 @@ html.tz-fslock .VP-expand { display: none !important; }
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') setTimeout(check, 250); });
   window.addEventListener('online', check);
   window.addEventListener('pageshow', check);
-  /* 31 Dec: the shell keeps its WebView alive between launches and never tells the page it went to
-     the background, so visibilitychange never fires and a one-shot check left the page as it was
-     when the process started. The stamp is now checked on a timer and on the first touch, so a
-     publish appears while the app is open. A reload never interrupts a sheet or the gate. */
-  function checkSoon(){
-    var busy = document.querySelector('.DB-modal') || document.querySelector('#tz-gate.is-open');
-    if (busy) return;
-    check();
-  }
+  function checkSoon(){ if (blocked()) return; check(); }
   setInterval(checkSoon, 20000);
-  document.addEventListener('touchstart', checkSoon, {passive: true});
-  document.addEventListener('pointerdown', checkSoon, {passive: true});
+  function afterTouch(){ setTimeout(checkSoon, 500); }
+  document.addEventListener('touchstart', afterTouch, {passive: true});
+  document.addEventListener('pointerdown', afterTouch, {passive: true});
   setTimeout(check, 5000);
 })();</script>
 
@@ -4391,7 +4399,7 @@ html.tz-fslock .VP-expand { display: none !important; }
   border:0 !important;transform:translate(-50%,-50%) rotate(90deg) !important;transform-origin:center center !important}
 #tz-vcatch{position:fixed;inset:0;z-index:490;background:rgba(34,58,94,.62);opacity:0;pointer-events:none;transition:opacity 220ms ease}
 #tz-vcatch.on{opacity:1;pointer-events:none}
-#tz-vclose{position:fixed;top:14px;left:14px;z-index:900;width:36px;height:36px;border-radius:50%;border:0;
+#tz-vclose{position:fixed;top:14px;right:14px;z-index:900;width:36px;height:36px;border-radius:50%;border:0;
   background:#F3F8FD;color:#223A5E;font-size:15px;font-weight:800;line-height:36px;text-align:center;
   box-shadow:0 6px 18px rgba(34,58,94,.35);display:none;padding:0}
 #tz-vclose.on{display:block}

@@ -25,9 +25,12 @@ Locked details (what the gate protects)
 - the ✓ and ★ boxes next to the videos
 - the video's enlarged view: it covers the whole viewport `[0,0,390,845]` (app top bar hidden and
   dimmed with it), the same player node rotated in landscape (never a second iframe), the ✕
-  36x36 at `[14,14,36,36]` in the top-left of the covered area, and back or ✕ returning the
+  36x36 at `[340,14,36,36]` in the top-right of the covered area, and back or ✕ returning the
   player to its card `[31,252,328,185]`
 - the stagger entrance count and zero page errors
+- the refresh watcher: a new build is noticed on a timer and on the first touch, and the reload it
+  triggers never happens while a sheet or the gate is open — the update waits and applies the
+  moment it is closed (`refresh.guard.sheetStays`, `refresh.guard.appliesAfterClose`)
 
 Changing any of these needs his explicit approval; then the new numbers are re-locked here in
 the same commit as the change, so the diff is visible.

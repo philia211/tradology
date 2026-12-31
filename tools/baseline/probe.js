@@ -224,6 +224,21 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  out['video.closedByClose']=!vClose.full && JSON.stringify(vClose.rect)===JSON.stringify(vNatural.rect);
  out['video.samePlayer']=(vBig.iframeMark==='kept');
  out['video.closeBox']=JSON.stringify(vCloseBox);
+ /* 31 Dec (owner): a build change must never reload the page while a sheet is open */
+ await p.evaluate(()=>{location.hash='#/progress';}); await sleep(1900);
+ await p.setRequestInterception(true);
+ const fakeBuild=req=>{ if(req.url().indexOf('/build.json')>=0) req.respond({status:200,contentType:'application/json',body:'{"build":"999999"}'}); else req.continue(); };
+ p.on('request', fakeBuild);
+ await p.evaluate(()=>{ window.__guard='alive'; const h=document.querySelector('.DB-hero'); if(h) h.click(); });
+ await sleep(2600);
+ out['refresh.guard.sheetStays'] = (await p.evaluate(()=>window.__guard==='alive')) && (await p.evaluate(()=>!!document.querySelector('.DB-modal')));
+ await p.touchscreen.tap(3,400); await sleep(700);
+ out['refresh.guard.modalAfterClose']=await p.evaluate(()=>!!document.querySelector('.DB-modal'));
+ let applied=false;
+ for(let i=0;i<16;i++){ await sleep(500);
+   if(await p.evaluate(()=>window.__guard!=='alive')){ applied=true; break; } }
+ out['refresh.guard.appliesAfterClose'] = applied;
+ p.off('request', fakeBuild);
  out['errors']=errs.length;
  console.log(JSON.stringify(out,null,1));
  await b.close();

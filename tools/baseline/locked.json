@@ -83,5 +83,5 @@
  "video.closedByBack": true,
  "video.closedByClose": true,
  "video.samePlayer": true,
- "video.closeBox": "[340,14,36,36]"
+ "video.closeBox": "[14,14,36,36]"
 }

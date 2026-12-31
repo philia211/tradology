@@ -17,6 +17,7 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  await p.goto(BASE+'/index.html?v='+Date.now(),{waitUntil:'networkidle0',timeout:120000}); await sleep(700);
  await p.evaluate(()=>{const m=document.querySelector('.top-menu');if(m)m.click();}); await sleep(400);
  await p.evaluate(()=>{const s=document.querySelector('.side .side-brand');if(s)s.click();}); await sleep(600);
+ await p.evaluate(()=>{const b=document.querySelector('#tz-gate .g-c-signup'); if(b) b.click();}); await sleep(450);
  for(const [s,v] of [['#tz-gate .g-name','عبد البارئ'],['#tz-gate .g-user','philia'],['#tz-gate .g-pass','tradology2026'],['#tz-gate .g-pass2','tradology2026']]) await p.type(s,v,{delay:1});
  const nav=p.waitForNavigation({waitUntil:'domcontentloaded',timeout:60000}); await p.click('#tz-gate .g-go'); await nav; await sleep(2000);
  log('signed-up');
@@ -140,11 +141,11 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  if (await sheetOpen()) { await p.evaluate(()=>{const h=document.querySelector('.DB-hero'); if(h) h.click();}); await sleep(800);
    await p.evaluate(()=>{const x=document.querySelector('.DB-modal .DB-x'); if(x) x.click();}); await sleep(600); }
  const closeByX = matrix['x']==='closes';
- const closeByBackdrop = ['left','right','above','below'].every(n => matrix['outside_'+n]==='closes');
+ const outsideStays = ['left','right','above','below'].every(n => matrix['outside_'+n]==='STILL OPEN');
  const insideStaysAll = insidePts.every(([,,n]) => matrix['inside_'+n]==='stays');
- const barNotStuck = ['left','right','above','below'].every(n => matrix['afterBar_'+n]==='closes');
+ const barOutsideStays = ['left','right','above','below'].every(n => matrix['afterBar_'+n]==='STILL OPEN') && matrix['afterBarTwice_outside']==='STILL OPEN';
  out['close.matrix']=JSON.stringify(matrix);
- out['close.byX']=closeByX; out['close.byBackdrop']=closeByBackdrop;
+ out['close.byX']=closeByX; out['close.outsideStaysOpen']=outsideStays; out['close.barOutsideStaysOpen']=barOutsideStays;
  await p.evaluate(()=>{const m=document.querySelector('.top-menu');if(m)m.click();}); await sleep(500);
  await p.evaluate(()=>{const s=document.querySelector('.side .side-brand'); if(s) s.click();});
  await waitFor(p,'.tz-pc-photo.tz-pc-av',5000); await sleep(400);
@@ -244,13 +245,76 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  await p.evaluate(()=>{ window.__guard='alive'; const h=document.querySelector('.DB-hero'); if(h) h.click(); });
  await sleep(2600);
  out['refresh.guard.sheetStays'] = (await p.evaluate(()=>window.__guard==='alive')) && (await p.evaluate(()=>!!document.querySelector('.DB-modal')));
- await p.touchscreen.tap(3,400); await sleep(700);
- out['refresh.guard.modalAfterClose']=await p.evaluate(()=>!!document.querySelector('.DB-modal'));
+ const xr=await p.evaluate(()=>{const e=document.querySelector('.DB-modal .DB-x'); if(!e) return null; const r=e.getBoundingClientRect(); return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2)];});
+ if(xr) await p.touchscreen.tap(xr[0],xr[1]);
+ await sleep(900);
  let applied=false;
  for(let i=0;i<16;i++){ await sleep(500);
    if(await p.evaluate(()=>window.__guard!=='alive')){ applied=true; break; } }
  out['refresh.guard.appliesAfterClose'] = applied;
  p.off('request', fakeBuild);
+ /* 31 Dec (owner): the mark on the sign-in screen and the drawer is his own traced geometry.
+    It is compared shape by shape with his source crop, with a 1-pixel edge tolerance. */
+ try {
+   const css = await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--tz-logo'));
+   const b64 = (css.match(/base64,([A-Za-z0-9+/=]+)/) || [])[1];
+   const refPath = process.env.TZ_MARKREF || '/home/sandbox/tz-baseline/ref/his-box.png';
+   const mine = await sharp(Buffer.from(b64, 'base64')).resize(512).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+   const ref = await sharp(refPath).resize({ width: 512, height: mine.info.height, fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+   const W = mine.info.width, Hh = mine.info.height;
+   const M = new Uint8Array(W * Hh), R = new Uint8Array(W * Hh);
+   for (let i = 0, j = 0; i < W * Hh; i++, j += 4) {
+     M[i] = mine.data[j + 3] > 128 ? 1 : 0;
+     const r = ref.data[j], g = ref.data[j + 1], b2 = ref.data[j + 2];
+     R[i] = (0.299 * r + 0.587 * g + 0.114 * b2) < 185 ? 1 : 0;
+   }
+   const dil = (m, n) => { let o = m; for (let k = 0; k < n; k++) {
+       const t = o.slice();
+       for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+         const i = y * W + x; if (t[i]) continue;
+         if ((x > 0 && t[i - 1]) || (x < W - 1 && t[i + 1]) || (y > 0 && t[i - W]) || (y < Hh - 1 && t[i + W])) o[i] = 1;
+       } } return o; };
+   const polys = JSON.parse(require('fs').readFileSync(process.env.TZ_MARKPOLY || '/home/sandbox/tz-baseline/ref/mark_polys.json', 'utf8'));
+   const kx = W / 1000.0, ky = Hh / 1049.5;
+   const shape = new Uint8Array(W * Hh);
+   const inside = (pts, x, y) => { let c = false;
+     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+       const xi = pts[i][0] * kx, yi = pts[i][1] * ky, xj = pts[j][0] * kx, yj = pts[j][1] * ky;
+       if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+     } return c; };
+   for (const name of Object.keys(polys)) {
+     const pts = polys[name];
+     const xs = pts.map(q => q[0] * kx), ys = pts.map(q => q[1] * ky);
+     const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 1), x1 = Math.min(W - 1, Math.ceil(Math.max(...xs)) + 1);
+     const y0 = Math.max(0, Math.floor(Math.min(...ys)) - 1), y1 = Math.min(Hh - 1, Math.ceil(Math.max(...ys)) + 1);
+     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inside(pts, x + 0.5, y + 0.5)) shape[y * W + x] = 1;
+   }
+   const band = dil(shape, 10);
+   let a = 0, bsum = 0, both = 0;
+   for (let i = 0; i < W * Hh; i++) if (band[i]) { if (M[i]) a++; if (R[i]) bsum++; if (M[i] && R[i]) both++; }
+   const Md = dil(M, 1), Rd = dil(R, 1);
+   let onlyH = 0, onlyM = 0;
+   for (let i = 0; i < W * Hh; i++) if (band[i]) { if (R[i] && !Md[i]) onlyH++; if (M[i] && !Rd[i]) onlyM++; }
+   const union = a + bsum - both;
+   out['mark.iou'] = Math.round(1000 * both / union) / 1000;
+   out['mark.tolDiff'] = Math.round(1000 * (onlyH + onlyM) / union) / 10;
+   await p.evaluate(()=>{const m=document.querySelector('.top-menu'); if(m) m.click();}); await sleep(600);
+ out['mark.drawer.same'] = await p.evaluate(() => {
+     /* the drawer chip draws the same asset through the same variable */
+     let found = false;
+     for (const ss of document.styleSheets) {
+       let rules = null; try { rules = ss.cssRules; } catch (e) { continue; }
+       for (const r of rules || []) {
+         const sel = r.selectorText || '';
+         if (sel.indexOf('tz-av-logo') >= 0) {
+           const bg = (r.style && (r.style.background || r.style.backgroundImage)) || '';
+           if (bg.indexOf('var(--tz-logo)') >= 0) found = true;
+         }
+       }
+     }
+     return found;
+   });
+ } catch (e) { out['mark.error'] = String(e).slice(0, 120); }
  out['errors']=errs.length;
  console.log(JSON.stringify(out,null,1));
  await b.close();

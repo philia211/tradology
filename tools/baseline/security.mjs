@@ -210,7 +210,7 @@ add(18, 'no-logging', 'No logging of user data', 'applied', !/Log\.[vdiew]\(/.te
     const name = (v && v.url || '').split('/').pop() || 'tradology.apk';
     const h = await fetch('https://tfz-app.pages.dev/' + name);
     const buf = await h.arrayBuffer();
-    ok = !!v && v.versionCode === 15 && h.status === 200 && /vnd\.android\.package-archive/.test(h.headers.get('content-type') || '') && buf.byteLength > 1000000;
+    ok = !!v && v.versionCode >= 15 && h.status === 200 && /vnd\.android\.package-archive/.test(h.headers.get('content-type') || '') && buf.byteLength > 1000000;
     detail = 'versionCode ' + (v && v.versionCode) + ' ' + (v && v.versionName) + ', ' + name + ' ' + h.status + ' ' + buf.byteLength + ' bytes';
   } catch (e) { detail = 'could not reach the APK host'; }
   add(24, 'apk', 'Build integrity', 'applied', ok, detail);

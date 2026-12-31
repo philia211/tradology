@@ -24877,8 +24877,7 @@ button:focus-visible,
 .root .N1-row:active,
 .root .h-row:active,
 .root .scard:active,
-.root .tool:active,
-.root .DB-bar:active {
+.root .tool:active {
   transform: translateY(1px) scale(.988);
   filter: brightness(.97);
   box-shadow: var(--p-in) !important;
@@ -25975,7 +25974,6 @@ button:focus-visible,
 .root .h-row:active,
 .root .scard:active,
 .root .tool:active,
-.root .DB-bar:active,
 .root .DN-row:active,
 .root .tick:active {
   transform: scale(.988);

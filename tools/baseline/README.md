@@ -16,6 +16,12 @@ Files
 - `renders/` — the approved screenshots that go with the numbers.
 
 Locked details (what the gate protects)
+- the mark on the sign-in screen and the drawer: his own traced geometry, five shapes, no vertex
+  moved, compared with his source crop shape by shape at every publish — `mark.iou` 0.911 and
+  `mark.tolDiff` 9.1% inside a 10 px band with a 1-pixel edge tolerance (`mark.drawer.same` guards
+  the drawer chip using the same asset)
+- the chart sheet closes only on its ✕ and on Android back: no press inside the card and no press
+  outside it closes it (`close.matrix`, `close.outsideStaysOpen`, `close.barOutsideStaysOpen`)
 - the seven blues on the page, cards, hero, sheet, tracks and fills
 - the press on the chart bars: transparent bar, dip `scale(.988)`, `brightness(.97)`
 - the press on the avatar: circular, tint confined to the circle
@@ -25,8 +31,9 @@ Locked details (what the gate protects)
 - the ✓ and ★ boxes next to the videos
 - the video's enlarged view: it covers the whole viewport `[0,0,390,845]` (app top bar hidden and
   dimmed with it), the same player node rotated in landscape (never a second iframe), the ✕
-  36x36 at `[340,14,36,36]` in the top-right of the covered area, and back or ✕ returning the
-  player to its card `[31,252,328,185]`
+  36x36 at `[340,795,36,36]` — the portrait bottom-right, which reads top-right to someone holding
+  the phone in the watching orientation — and back or ✕ returning the player to its card
+  `[31,252,328,185]`
 - the enlarged view's motion, taken from Ombak UI's Expand Card (MIT): a FLIP on the player's own
   box from the card's rectangle to the full-screen one and back, `transform 420ms
   cubic-bezier(0.2, 0.8, 0.2, 1)` in both directions, the navy scrim fading over the same 420ms,

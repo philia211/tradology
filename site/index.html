@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="b1798712124000"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="b1798713722000"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -1544,11 +1544,8 @@ html.tz-fslock .VP-expand { display: none !important; }
 /* 1. the chart bars: the pale press block painted the whole column, knocked the rounded
    track out and turned its near-white border into a ring. The bar keeps the dip and the
    slight dim it was approved with, and nothing else changes. */
-.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-}
+/* 31 Dec: the pale press that painted the whole bar column was removed at its source
+   (the bar is no longer in the blanket pressed-state block), and the bar draws no focus ring. */
 
 /* 2. the account avatar: the button behind the photo was a square, so a press drew a pale
    square around a round avatar. The button is now the same circle as the ring, and the
@@ -2035,7 +2032,8 @@ html.tz-fslock .VP-expand { display: none !important; }
  window.instinctFile = Object.freeze({initialRoute: decodeURIComponent(location.hash.slice(1) || '/'), route: path => {if (typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') && path.length <= 2048) send('route',path);}, asset: assetURL, request, live});
  const loadStyles = async () => {
    if (!configuration.hasStyles) return;
-   const requested = window.fetch('main.css');
+   const __st=(document.querySelector('meta[name="tz-build"]')||{}).content||String(Date.now());
+    const requested = window.fetch('main.css?v='+encodeURIComponent(__st), {cache:'no-store'});
    // The gateway names the files main.css loads, so they are on their way before the stylesheet has arrived. They are asked for after the script and the stylesheet, which a browser that sends six requests at a time would otherwise hold behind them. The stylesheet waits on these same fetches, and a failed one fails it as before; the catch only keeps that failure from being reported twice.
    for (const name of configuration.styleAssets || []) styleAsset(new URL(name, configuration.host + '/').href).catch(() => {});
    const response = await requested;

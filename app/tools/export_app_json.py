@@ -7,7 +7,7 @@ launch and shows it from the next launch on, with no new APK.
 """
 import json, re, sys, os, collections, datetime
 
-SITE = os.environ.get('TFZ_SITE', '/home/sandbox/tfzsite/src')
+SITE = os.environ.get('TFZ_SITE', '.')
 APP = os.path.expanduser('~/native')
 css = open(os.path.join(SITE, 'style.css'), encoding='utf-8').read()
 

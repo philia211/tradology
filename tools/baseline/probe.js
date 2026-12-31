@@ -1,5 +1,5 @@
 /* measures the locked details of the app; prints one flat JSON object */
-const puppeteer=require('/home/sandbox/shots/node_modules/puppeteer-core');
+const puppeteer=require(process.env.PUPPETEER_MODULE||'puppeteer-core');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const BASE=process.argv[2];
 if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}

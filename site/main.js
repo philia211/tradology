@@ -14248,6 +14248,12 @@ function TopicCards({ step, lessons, cur, prog, lang, isWatched, onWatch, onBm, 
         ] }),
         sheetView ? /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("div", { className: "DB-modal" + (sheetView === "chart" ? " chart" : "") + (sheetOut ? " closing" : ""), role: "dialog", "aria-modal": "true", "aria-label": sheetTitle, onPointerDown: (e2) => {
           if (e2.target === e2.currentTarget) setSheet(null);
+        }, onClick: (e2) => {
+          if (e2.target === e2.currentTarget) setSheet(null);
+        }, onTouchEnd: (e2) => {
+          if (e2.target === e2.currentTarget) { e2.preventDefault(); setSheet(null); }
+        }, onMouseDown: (e2) => {
+          if (e2.target === e2.currentTarget) setSheet(null);
         }, children: /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "DB-sheet", onClick: (e2) => e2.stopPropagation(), children: [
           /* @__PURE__ */ (0, import_jsx_runtime27.jsxs)("div", { className: "DB-sheet-h", children: [
             /* @__PURE__ */ (0, import_jsx_runtime27.jsx)("h2", { className: "DB-sheet-t", children: sheetTitle }),

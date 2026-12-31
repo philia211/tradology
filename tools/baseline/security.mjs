@@ -4,11 +4,14 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { resolve, dirname } from 'node:path';
 
 const DIR = process.argv[2];
 const BASE = process.argv[3] || null;
-const SHELL = '/home/sandbox/native';
-const REPO = '/home/sandbox/tzrepo';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = process.env.TZ_REPO || resolve(HERE, '../..');
+const SHELL = process.env.TZ_SHELL || resolve(REPO, 'app');
 if (!DIR) { console.error('usage: node security.mjs <build-dir> [base-url]'); process.exit(2); }
 
 const rd = p => { try { return readFileSync(p, 'utf8'); } catch { return ''; } };
@@ -37,7 +40,7 @@ const add = (n, id, title, status, ok, detail) => P.push({ n, id, title, status,
 
 /* 1 — password storage, end to end */
 {
-  const t = spawnSync('node', ['/home/sandbox/sec/argontest2.js', BASE || 'http://127.0.0.1:9'], { encoding: 'utf8', timeout: 120000 });
+  const t = spawnSync('node', [process.env.TZ_ARGONTEST || resolve(HERE, 'argontest2.js'), BASE || 'http://127.0.0.1:9'], { encoding: 'utf8', timeout: 120000 });
   let r = null; try { r = JSON.parse(t.stdout.slice(t.stdout.indexOf('{'))); } catch {}
   const ok = !!(r && r.upgraded && r.signedIn && r.secondSignIn && r.progressUntouched && r.progressStillUntouched
     && r.wrongPassword && r.wrongPassword.auth === false && r.wrongPassword.err);
@@ -223,8 +226,8 @@ add(18, 'no-logging', 'No logging of user data', 'applied', !/Log\.[vdiew]\(/.te
 }
 /* 26 — the gate itself */
 {
-  const ps = rd('/home/sandbox/tz-baseline/publish.sh');
-  const lock = rd('/home/sandbox/tz-baseline/locked.json');
+  const ps = rd(resolve(HERE, 'publish.sh'));
+  const lock = rd(resolve(HERE, 'locked.json'));
   const nLocked = Object.keys(JSON.parse(lock || '{}')).length;
   const ok = /gate\.mjs/.test(ps) && /PUBLISH ABORTED/.test(ps) && nLocked > 0;
   add(26, 'gate', 'Pre-publish gate', 'applied', ok, nLocked + ' locked details, publish aborts on failure');

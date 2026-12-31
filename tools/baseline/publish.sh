@@ -10,7 +10,7 @@ if ! node "$HERE/gate.mjs" "$DIR"; then
   echo "PUBLISH ABORTED: the gate refused this build. Nothing was uploaded."
   exit 1
 fi
-cd /home/sandbox/shots
-CLOUDFLARE_API_TOKEN=$(cat /home/sandbox/.vault/cloudflare-api-token-arkiv-b2-deploy-f6494a/password) \
-CLOUDFLARE_ACCOUNT_ID=918375fc20310a66caa6f838a69c395b \
+cd "${TZ_SHOTS:?set TZ_SHOTS in env.sh}"
+CLOUDFLARE_API_TOKEN=$(cat "${TZ_CF_TOKEN:?set TZ_CF_TOKEN in env.sh}") \
+CLOUDFLARE_ACCOUNT_ID="${TZ_CF_ACCOUNT:?set TZ_CF_ACCOUNT in env.sh}" \
 ./node_modules/.bin/wrangler pages deploy "$DIR" --project-name "$PROJ" --branch main --commit-dirty=true

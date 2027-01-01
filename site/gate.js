@@ -230,7 +230,13 @@
 
   /* ---------- wiring ---------- */
   goEl.addEventListener('click', function(e){ e.preventDefault(); submit(); });
-  backEl.addEventListener('click', function(e){ e.preventDefault(); closeGate(); });
+  backEl.addEventListener('click', function(e){
+    e.preventDefault();
+    var a = acct();
+    var fresh = !(a && a.hash);
+    if (fresh && !gate.classList.contains('choosing')) { gate.classList.add('choosing'); return; }
+    closeGate();
+  });
   eyeEl.addEventListener('click', function(e){
     e.preventDefault();
     var shown = passEl.type === 'text';

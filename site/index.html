@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798775562000"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798775846000"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -2994,7 +2994,16 @@ html.tz-fslock .VP-expand { display: none !important; }
 
   /* ---------- wiring ---------- */
   goEl.addEventListener('click', function(e){ e.preventDefault(); submit(); });
-  backEl.addEventListener('click', function(e){ e.preventDefault(); closeGate(); });
+  /* 1 Jan (owner): back retraces the real path instead of always dropping to one place.
+     A phone with no account walks the form back to the entry card it came from; a phone
+     that already has an account goes back to the drawer that opened the gate. */
+  backEl.addEventListener('click', function(e){
+    e.preventDefault();
+    var a = acct();
+    var fresh = !(a && a.hash);
+    if (fresh && !gate.classList.contains('choosing')) { gate.classList.add('choosing'); return; }
+    closeGate();
+  });
   eyeEl.addEventListener('click', function(e){
     e.preventDefault();
     var shown = passEl.type === 'text';

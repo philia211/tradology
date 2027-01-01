@@ -258,7 +258,7 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  try {
    const css = await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--tz-logo'));
    const b64 = (css.match(/base64,([A-Za-z0-9+/=]+)/) || [])[1];
-   const refPath = process.env.TZ_MARKREF || '/home/sandbox/tz-baseline/ref/his-box.png';
+   const refPath = process.env.TZ_MARKREF || require('path').join(__dirname, 'ref', 'his-box.png');
    const mine = await sharp(Buffer.from(b64, 'base64')).resize(512).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
    const ref = await sharp(refPath).resize({ width: 512, height: mine.info.height, fit: 'fill' }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
    const W = mine.info.width, Hh = mine.info.height;
@@ -274,7 +274,7 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
          const i = y * W + x; if (t[i]) continue;
          if ((x > 0 && t[i - 1]) || (x < W - 1 && t[i + 1]) || (y > 0 && t[i - W]) || (y < Hh - 1 && t[i + W])) o[i] = 1;
        } } return o; };
-   const polys = JSON.parse(require('fs').readFileSync(process.env.TZ_MARKPOLY || '/home/sandbox/tz-baseline/ref/mark_polys.json', 'utf8'));
+   const polys = JSON.parse(require('fs').readFileSync(process.env.TZ_MARKPOLY || require('path').join(__dirname, 'ref', 'mark_polys.json'), 'utf8'));
    const kx = W / 1000.0, ky = Hh / 1049.5;
    const shape = new Uint8Array(W * Hh);
    const inside = (pts, x, y) => { let c = false;

@@ -97,5 +97,8 @@
 "mark.drawer.same": true,
 "gate.coversViewport": true,
 "gate.noViewportUnit": null,
-"gate.nothingBehind": true
+"gate.nothingBehind": true,
+"gate.seamQuiet": true,
+"gate.seamDelta": 1,
+"gate.appHidden": true
 }

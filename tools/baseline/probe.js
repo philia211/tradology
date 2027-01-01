@@ -34,6 +34,23 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  gateM['gate.nothingBehind']=await p.evaluate(()=>{const g=document.getElementById('tz-gate');let ok=true;
    for(const fy of [0.5,0.75,0.9,0.97]) for(const fx of [0.05,0.5,0.95]){const el=document.elementFromPoint(Math.round(innerWidth*fx),Math.round(innerHeight*fy));
      if(!el||!(g===el||g.contains(el))) ok=false;} return ok;});
+ /* the seam itself: with the page box forced short, the pixel above the seam and the pixel
+    below it must be the same paint (the owner's crop showed a darker navy under the page) */
+ await p.evaluate(()=>{document.getElementById('tz-gate').style.setProperty('height',Math.round(innerHeight*0.6)+'px','important');});
+ await sleep(250);
+ { const gb=await p.evaluate(()=>{const g=document.getElementById('tz-gate');const r=g.getBoundingClientRect();
+     return {bottom:Math.round(r.bottom), dpr:window.devicePixelRatio||1};});
+   const buf=await p.screenshot({encoding:'binary'});
+   const {data,info}=await sharp(buf).raw().toBuffer({resolveWithObject:true});
+   const row=y=>[0.06,0.25,0.5,0.75,0.94].map(f=>{const x=Math.round(info.width*f);const o=(y*info.width+x)*info.channels;return [data[o],data[o+1],data[o+2]];});
+   const a=row(Math.round(gb.bottom*gb.dpr)-2), b=row(Math.round(gb.bottom*gb.dpr)+2);
+   let m=0; for(let i=0;i<a.length;i++) for(let c=0;c<3;c++) m=Math.max(m,Math.abs(a[i][c]-b[i][c]));
+   gateM['gate.seamQuiet']=(m<=2);
+   gateM['gate.seamDelta']=m;
+ }
+ gateM['gate.appHidden']=await p.evaluate(()=>{const r=document.getElementById('root');const c=getComputedStyle(r);
+   return c.visibility==='hidden' && Number(c.opacity)===0;});
+ await p.evaluate(()=>{document.getElementById('tz-gate').style.removeProperty('height');}); await sleep(200);
  await p.setViewport({width:390,height:845,deviceScaleFactor:2,isMobile:true,hasTouch:true}); await sleep(450);
  log('gate '+JSON.stringify(gateM));
  for(const [s,v] of [['#tz-gate .g-name','عبد البارئ'],['#tz-gate .g-user','philia'],['#tz-gate .g-pass','tradology2026'],['#tz-gate .g-pass2','tradology2026']]) await p.type(s,v,{delay:1});

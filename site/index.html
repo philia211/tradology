@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798777167692"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798830159081"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4760,13 +4760,59 @@ html.tz-fslock .VP-expand { display: none !important; }
    bar (the white search pill) was painted in that strip. No viewport unit here: the box is
    the inset, and the navy shadow paints any strip navy on a device that still measures short. */
 html.tz-locked:root, html.tz-locked body { background-color: #223A5E !important; }
+/* 1 Jan, round 3 (owner: "كتبان صفحة تحت الصفحة"): while the gate is open the app page is not
+   painted at all, so nothing of it can show under the gate whatever the WebView does with the
+   viewport and the keyboard. Only painting stops: the layout, the scroll offsets and the React
+   tree stay exactly as they are, so closing the gate gives the app back untouched. */
+html.tz-gate-open body > *:not(#tz-gate):not(script):not(style):not(link) {
+  opacity: 0 !important;          /* nothing of the app is painted, even where the app re-declares visibility */
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* 1 Jan, round 4 (owner's crop: the page ends and a darker navy runs under it): the sign-in page
+   and the page canvas paint the SAME gradient, fixed to the viewport and the same size, so the
+   pixel above the seam and the pixel below it are the same paint. If the page box ends short for
+   any reason the strip under it is the page's own colour, continued, in every frame. */
+html.tz-gate-open:root {
+  /* the app paints html and body light blue with an !important shorthand, so this needs both
+     !important and the higher specificity to win */
+  background-image:
+    radial-gradient(120% 60% at 80% -8%, #4D79A8 0%, rgba(77,121,168,0) 60%),
+    linear-gradient(168deg, #223A5E 0%, #2C4A73 48%, #355982 100%) !important;
+  background-attachment: fixed, fixed !important;
+  background-size: 100% 100%, 100% 100% !important;
+  background-position: 0 0, 0 0 !important;
+  background-repeat: no-repeat, no-repeat !important;
+}
+/* the body's own navy would paint over the canvas gradient in the strip, so it steps aside
+   while the gate is open and the canvas carries the page's colour */
+html.tz-gate-open body { background: transparent !important; }
+#tz-gate {
+  background-image:
+    radial-gradient(120% 60% at 80% -8%, #4D79A8 0%, rgba(77,121,168,0) 60%),
+    linear-gradient(168deg, #223A5E 0%, #2C4A73 48%, #355982 100%);
+  background-attachment: fixed, fixed;
+  background-size: 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0;
+  background-repeat: no-repeat, no-repeat;
+}
 #tz-gate {
   top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
   height: auto !important;
   max-height: none !important;
   background-color: #223A5E;
-  box-shadow: 0 0 0 200vmax #223A5E;
   overscroll-behavior: contain;
 }
 </style>
+<script id="tz-gate-hide-app">(function(){
+  /* follows #tz-gate's own is-open class and display, whichever code opens or closes it */
+  var g=document.getElementById('tz-gate'); if(!g) return;
+  var h=document.documentElement;
+  function sync(){
+    var open=g.classList.contains('is-open') || (g.style.display && g.style.display!=='none');
+    if(open) h.classList.add('tz-gate-open'); else h.classList.remove('tz-gate-open');
+  }
+  try{ new MutationObserver(sync).observe(g,{attributes:true,attributeFilter:['class','style']}); }catch(e){}
+  sync();
+})();</script>
 </body></html>

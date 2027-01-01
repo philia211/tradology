@@ -98,7 +98,10 @@
 "gate.coversViewport": true,
 "gate.noViewportUnit": null,
 "gate.nothingBehind": true,
-"gate.seamQuiet": true,
-"gate.seamDelta": 1,
-"gate.appHidden": true
+"gate.appHidden": true,
+"gate.stripColor": {
+"pageBottom": "rgb(53, 89, 130)",
+"under": "rgb(53, 89, 130)",
+"same": true
+}
 }

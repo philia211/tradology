@@ -18,6 +18,24 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  await p.evaluate(()=>{const m=document.querySelector('.top-menu');if(m)m.click();}); await sleep(400);
  await p.evaluate(()=>{const s=document.querySelector('.side .side-brand');if(s)s.click();}); await sleep(600);
  await p.evaluate(()=>{const b=document.querySelector('#tz-gate .g-c-signup'); if(b) b.click();}); await sleep(450);
+ /* gate coverage (1 Jan, round 2): the fixed gate is the page box, so at a keyboard-sized
+    viewport it must fill the whole visible area and no element of the app may show through.
+    A box sized with a viewport unit (dvh) came up short on the owner's phone. */
+ const gateM={};
+ await p.setViewport({width:390,height:420,deviceScaleFactor:2,isMobile:true,hasTouch:true}); await sleep(450);
+ gateM['gate.coversViewport']=await p.evaluate(()=>{const g=document.getElementById('tz-gate');const r=g.getBoundingClientRect();
+   return Math.round(r.top)===0 && Math.round(r.bottom)===innerHeight && Math.round(r.height)===innerHeight;});
+ gateM['gate.noViewportUnit']=await p.evaluate(()=>{let hit=null;
+   for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
+     for(const r of rs||[]){ if(!r.selectorText||!/^#tz-gate(\s*,|$)/.test(r.selectorText.trim())) continue;
+       for(const prop of ['height','max-height','min-height']){const v=r.style.getPropertyValue(prop);
+         if(v&&/\d(vh|dvh|svh|lvh|vmax|vmin)/.test(v)) hit=r.selectorText+' '+prop+':'+v;}}}
+   return hit;});
+ gateM['gate.nothingBehind']=await p.evaluate(()=>{const g=document.getElementById('tz-gate');let ok=true;
+   for(const fy of [0.5,0.75,0.9,0.97]) for(const fx of [0.05,0.5,0.95]){const el=document.elementFromPoint(Math.round(innerWidth*fx),Math.round(innerHeight*fy));
+     if(!el||!(g===el||g.contains(el))) ok=false;} return ok;});
+ await p.setViewport({width:390,height:845,deviceScaleFactor:2,isMobile:true,hasTouch:true}); await sleep(450);
+ log('gate '+JSON.stringify(gateM));
  for(const [s,v] of [['#tz-gate .g-name','عبد البارئ'],['#tz-gate .g-user','philia'],['#tz-gate .g-pass','tradology2026'],['#tz-gate .g-pass2','tradology2026']]) await p.type(s,v,{delay:1});
  const nav=p.waitForNavigation({waitUntil:'domcontentloaded',timeout:60000}); await p.click('#tz-gate .g-go'); await nav; await sleep(2000);
  log('signed-up');
@@ -27,6 +45,7 @@ if(!BASE){console.error('usage: node probe.js <base-url>');process.exit(2);}
  log('progress');
  await p.evaluate(()=>{location.hash='#/progress';}); await sleep(1800);
  const out={};
+ Object.assign(out,gateM);
  Object.assign(out, await p.evaluate(()=>{const cs=e=>e?getComputedStyle(e):null;const g=(s,f)=>{const e=document.querySelector(s);return e?f(cs(e),e):null;};
    return {'page.htmlBg':cs(document.documentElement).backgroundColor,
      'page.bodyBg':cs(document.body).backgroundColor,

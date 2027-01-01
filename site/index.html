@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798776225000"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798777167692"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4752,18 +4752,21 @@ html.tz-fslock .VP-expand { display: none !important; }
 <style id="tz-keyboard-blue">
 /* 1 Jan (owner): with the keyboard up a light band showed under the blue sign-in page.
    The app paints html and body light blue with !important, so this block sits last and
-   out-specifies it: the page itself is navy, and the gate is measured against the dynamic
-   viewport (dvh), so no uncovered strip is left anywhere when the keyboard changes the
-   viewport. Scoped to the locked state, so the app's own pages keep their own background. */
+   out-specifies it: the page itself is navy while the gate is open.
+   1 Jan, round 2 (owner's frames): the gate is a fixed inset:0 layer, so its box is the
+   layout viewport itself. Sizing it with 100dvh instead made it subtract the keyboard a
+   second time on top of interactive-widget=resizes-content: the gate ended ~20% short of
+   the visible area, the page behind showed through the strip under it, and the app's top
+   bar (the white search pill) was painted in that strip. No viewport unit here: the box is
+   the inset, and the navy shadow paints any strip navy on a device that still measures short. */
 html.tz-locked:root, html.tz-locked body { background-color: #223A5E !important; }
 #tz-gate {
-  height: 100dvh !important;
-  max-height: 100dvh;
+  top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+  height: auto !important;
+  max-height: none !important;
   background-color: #223A5E;
+  box-shadow: 0 0 0 200vmax #223A5E;
   overscroll-behavior: contain;
-}
-@supports not (height: 100dvh) {
-  #tz-gate { height: 100vh !important; max-height: 100vh; }
 }
 </style>
 </body></html>

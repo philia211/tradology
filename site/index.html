@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798775007000"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798775313000"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4676,4 +4676,50 @@ html.tz-fslock .VP-expand { display: none !important; }
     document.addEventListener(t, swallow, {capture:true, passive:false});
   });
 })();</script>
+
+<script id="tz-back-guard">
+/* 1 Jan (owner): the phone's back button walks back inside the app instead of leaving it.
+   Every overlay that opens (the drawer, the sign-in / create-account forms, a sheet, the
+   avatar picker, a full-screen video) takes one history entry, so Android's back closes it
+   first. The entry card itself takes none: there is nothing behind it, so back leaves the
+   app, which is what the owner asked for. Nothing about layout or copy changes here. */
+(function(){
+  if (window.__tzBackGuard) return; window.__tzBackGuard = 1;
+  var L = [
+    { root: function(){ var g = document.getElementById('tz-gate'); return (g && g.classList.contains('is-open') && !g.classList.contains('choosing')) ? g : null; },
+      close: function(g){ var b = g.querySelector('.g-back'); if (b) { b.click(); return true; } return false; } },
+    { root: function(){ return document.querySelector('.VP.tz-vfull'); },
+      close: function(){ var b = document.getElementById('tz-vclose'); if (b) { b.click(); return true; } return false; } },
+    { root: function(){ return document.querySelector('.DB-modal'); },
+      close: function(r){ var b = r.querySelector('.DB-x'); if (b) { b.click(); return true; } return false; } },
+    { root: function(){ return document.querySelector('.tz-avp.is-on'); },
+      close: function(r){ var b = r.querySelector('.tz-avp-x'); if (b) { b.click(); return true; } return false; } },
+    { root: function(){ return document.querySelector('.side.open'); },
+      close: function(){ var m = document.querySelector('.top-menu'); if (m) { m.click(); return true; } return false; } }
+  ];
+  function depth(){ var n = 0; for (var i = 0; i < L.length; i++) if (L[i].root()) n++; return n; }
+  function closeTop(){ for (var i = 0; i < L.length; i++) { var r = L[i].root(); if (r) return L[i].close(r); } return false; }
+  var pushed = 0, byPop = false, queued = false;
+  function sync(){
+    if (queued) return; queued = true;
+    setTimeout(function(){
+      queued = false;
+      var d = depth();
+      if (d > pushed) {
+        while (pushed < d) { var st = {}; try { st = Object.assign({}, history.state || {}); } catch(e){} st.tzBack = pushed + 1;
+          history.pushState(st, ''); pushed++; }
+      } else if (d < pushed) {
+        var drop = pushed - d; pushed = d;
+        if (!byPop) { byPop = true; history.back(); }
+      }
+    }, 40);
+  }
+  try { new MutationObserver(sync).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } catch(e){}
+  window.addEventListener('popstate', function(){
+    if (byPop) { byPop = false; return; }
+    if (depth() > 0) { if (closeTop()) { pushed = Math.max(0, pushed - 1); } }
+  });
+  sync();
+})();
+</script>
 </body></html>

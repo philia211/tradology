@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798831274741"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798836109545"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -1794,21 +1794,18 @@ html.tz-fslock .VP-expand { display: none !important; }
 #tz-gate.choosing .g-back.g-back-card { display: grid !important; }
 </style>
 <script id="tz-gate-boot">(function(){
+  /* 1 Jan, round 7 (owner: "the user must be able to use the whole app on first open, even
+     without an account"): the app no longer starts locked and no longer blocks the phone's
+     storage — progress is written locally from the first step. The account is optional and is
+     opened from the drawer whenever the owner wants it. */
   var KEY='tz.acct.v1',AUTH='tz.auth.v1',SESS='tz.session.v1';
   function rd(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
   var a=rd(KEY),t=rd(AUTH);
   var ok=!!(a&&a.hash&&t&&t.t&&a.dev===t.t&&a.user===t.u);
   window.__tzLocked=function(){return !ok;};
-  window.__tzLockOpen=function(){ok=true;document.documentElement.classList.remove('tz-locked');};
-  if(ok){try{sessionStorage.setItem(SESS,'1');}catch(e){}return;}
-  document.documentElement.classList.add('tz-locked');
-  var B={'trading-progress.v1':1,'trading-demo-trades.v1':1};
-  var g=Storage.prototype.getItem,s=Storage.prototype.setItem,d=Storage.prototype.removeItem,c=Storage.prototype.clear;
-  Storage.prototype.getItem=function(k){return B[k]?null:g.call(this,k);};
-  Storage.prototype.setItem=function(k,v){if(B[k])return;return s.call(this,k,v);};
-  Storage.prototype.removeItem=function(k){if(B[k])return;return d.call(this,k);};
-  Storage.prototype.clear=function(){};
-  window.__tzRestore=function(){Storage.prototype.getItem=g;Storage.prototype.setItem=s;Storage.prototype.removeItem=d;Storage.prototype.clear=c;};
+  window.__tzLockOpen=function(){ok=true;};
+  window.__tzRestore=function(){};
+  if(ok){try{sessionStorage.setItem(SESS,'1');}catch(e){}}
 })();</script>
 
 <style id="tz-entry-card">
@@ -4759,7 +4756,9 @@ html.tz-fslock .VP-expand { display: none !important; }
    the visible area, the page behind showed through the strip under it, and the app's top
    bar (the white search pill) was painted in that strip. No viewport unit here: the box is
    the inset, and the navy shadow paints any strip navy on a device that still measures short. */
-html.tz-locked:root, html.tz-locked body { background-color: #223A5E !important; }
+/* 1 Jan, round 7: the navy canvas belongs to the sign-in page being open, not to the old lock
+   state (the drawer also sets tz-locked while it is open and the app keeps its own colours) */
+html.tz-gate-open:root, html.tz-gate-open body { background-color: #355982 !important; }
 /* 1 Jan, round 5: whatever is under the page carries the page's own bottom colour (#355982, the
    last stop of the gate's gradient), so a strip under the page can only ever be the same colour
    as the pixel just above it, at any box height */
@@ -4782,38 +4781,70 @@ html.tz-gate-open body > *:not(#tz-gate):not(script):not(style):not(link) {
   overscroll-behavior: contain;
 }
 </style>
+<style id="tz-local-note-style">
+/* 1 Jan, round 7 (owner: progress without an account, said once, no nagging) */
+#tz-local-note{
+  position:fixed; left:12px; right:12px; bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index:2147482000; display:flex; align-items:center; gap:10px;
+  background:#223A5E; color:#F3F8FD; border-radius:16px;
+  padding:12px 14px; font-size:12.5px; line-height:1.55;
+  box-shadow:0 18px 40px -20px rgba(0,0,0,.55);
+  transform:translateY(140%); opacity:0; transition:transform .32s cubic-bezier(.22,.61,.36,1), opacity .32s;
+}
+#tz-local-note.on{ transform:translateY(0); opacity:1; }
+#tz-local-note b{ font-weight:700; color:#D0E1F2; }
+#tz-local-note button{
+  flex:0 0 auto; width:28px; height:28px; border:0; border-radius:999px;
+  background:rgba(243,248,253,.14); color:#F3F8FD; font-size:15px; line-height:1;
+  font-family:inherit; cursor:pointer;
+}
+</style>
+<script id="tz-local-note-js">(function(){
+  var KEY='tz.localnote.v1';
+  try{ if(localStorage.getItem(KEY)) return; }catch(e){ return; }
+  function show(){
+    if(document.getElementById('tz-local-note')) return;
+    var d=document.createElement('div');
+    d.id='tz-local-note'; d.dir='rtl';
+    d.innerHTML='<span>تقدمك كيتسجل فهاد الجهاز. إلا درتي حساب، كيبقى معاك إلا بدلتي التيليفون.</span>'+
+      '<button type="button" aria-label="سد">×</button>';
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){ d.classList.add('on'); });
+    function close(){ d.classList.remove('on'); try{ localStorage.setItem(KEY,'1'); }catch(e){}
+      setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 400); }
+    d.querySelector('button').addEventListener('click', close);
+    setTimeout(close, 9000);
+  }
+  if(document.readyState==='complete') setTimeout(show, 1200); else window.addEventListener('load', function(){ setTimeout(show, 1200); });
+})();</script>
 <script id="tz-gate-hide-app">(function(){
-  /* follows #tz-gate's own is-open class and display, whichever code opens or closes it */
+  /* follows #tz-gate's own is-open class and display, whichever code opens or closes it.
+     1 Jan, round 6: the visualViewport measuring added in round 5 is gone — on the owner's
+     WebView it moved the page around and the app flipped back and forth. The page box is the
+     fixed inset again, and the colour under the page matches the page's own bottom colour,
+     so a short box can only ever continue the same colour. */
   var g=document.getElementById('tz-gate'); if(!g) return;
   var h=document.documentElement;
-  /* 1 Jan, round 5 (owner's full frame: the page's background ended at 79% of the visible area and
-     a piece of content was drawn under it): the page box is measured from the visual viewport, the
-     area actually on screen above the keyboard, and updated on every resize and pan of it. */
-  var busy=false;
-  function fit(){
-    if(busy) return; busy=true;
-    try{
-    if(!g.classList.contains('is-open')){ g.style.removeProperty('height'); g.style.removeProperty('top'); g.style.removeProperty('bottom'); return; }
-    var vv=window.visualViewport;
-    var top=vv?Math.round(vv.offsetTop):0;
-    var hgt=vv?Math.round(vv.height):window.innerHeight;
-    g.style.setProperty('top',top+'px','important');
-    g.style.setProperty('height',hgt+'px','important');
-    g.style.setProperty('bottom','auto','important');
-    } finally { busy=false; }
-  }
   function sync(){
     var open=g.classList.contains('is-open') || (g.style.display && g.style.display!=='none');
     if(open) h.classList.add('tz-gate-open'); else h.classList.remove('tz-gate-open');
-    fit();
+    /* 1 Jan, round 6 (owner: "anywhere I tap takes me to the learning path"): while the page is
+       up the app must not receive a single tap, focus or click, whatever it declares itself.
+       inert cannot be overridden by the app's own pointer-events or visibility rules. */
+    var kids=document.body.children;
+    for(var i=0;i<kids.length;i++){
+      var el=kids[i], tag=el.tagName;
+      if(el.id==='tz-gate'||tag==='SCRIPT'||tag==='STYLE'||tag==='LINK'||tag==='TEMPLATE') continue;
+      if(open){
+        if(!el.hasAttribute('inert')) el.setAttribute('inert','');
+        el.style.setProperty('pointer-events','none','important');   /* also for a WebView without inert */
+      } else {
+        if(el.hasAttribute('inert')) el.removeAttribute('inert');
+        el.style.removeProperty('pointer-events');
+      }
+    }
   }
   try{ new MutationObserver(sync).observe(g,{attributes:true,attributeFilter:['class','style']}); }catch(e){}
-  try{
-    var vv=window.visualViewport;
-    if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); }
-    window.addEventListener('resize',fit);
-    window.addEventListener('orientationchange',fit);
-  }catch(e){}
   sync();
 })();</script>
 </body></html>

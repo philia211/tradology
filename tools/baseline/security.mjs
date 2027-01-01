@@ -73,7 +73,9 @@ const add = (n, id, title, status, ok, detail) => P.push({ n, id, title, status,
 }
 /* 5 — what is stored on the device */
 {
-  const allow = new Set(['trading-progress.v1','trading-demo-trades.v1','tz.acct.v1','tz.auth.v1','tz.session.v1','tz.pwenc.v1','tz.dev.v1','tz.pw.v1','tz.build']);
+  const allow = new Set(['trading-progress.v1','trading-demo-trades.v1','tz.acct.v1','tz.auth.v1','tz.session.v1','tz.pwenc.v1','tz.dev.v1','tz.pw.v1','tz.build',
+    /* 1 Jan: the one-time flag for the line that tells the owner progress stays on this phone */
+    'tz.localnote.v1']);
   const found = new Set();
   for (const m of shippedText.matchAll(/(?:local|session)Storage\.(?:get|set|remove)Item\(\s*'([^']+)'/g)) found.add(m[1]);
   for (const m of shippedText.matchAll(/var (?:KEY|AUTH|SESS|PASSKEY|ENCKEY|DEVKEY|CREDKEY)\s*=\s*'([^']+)'/g)) found.add(m[1]);

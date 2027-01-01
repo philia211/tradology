@@ -91,10 +91,11 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 21. **Dependencies — Applied, minimal.** The site is a single bundled script with no npm dependency
     at runtime; the shell uses only the Android platform (no third-party library). Fonts and the
     YouTube player are the only third parties, both allow-listed in the CSP.
-22. **Offline copy integrity — Applied, checked.** The APK's seed is rebuilt from the published
-   build and stamped with it; APK 3.6 carries stamp `1798716147414`, the published build. The check
-   reads the seed through its own `index.txt` (hash, mime, URL), opens the entry for the site root
-   and compares the stamp with `/build.json`, and refuses the build when they differ.
+22. **Offline copy integrity — Applied, checked.** The seed the APK ships is a copy of a published
+   build and carries that build's stamp; APK 3.8 carries `1798745439919`, and `/version.json` on the
+   app host declares that same build. The check reads the seed through its own `index.txt` (hash,
+   mime, URL), opens the entry for the site root, and refuses the publish when the seed's stamp is
+   older than the build the APK declares.
 23. **Deep links and URL schemes — Applied.** The manifest declares no deep-link intent filter; the
     only entry point is `MAIN`/`LAUNCHER`, and navigation is filtered by `UrlPolicy` (point 16).
 

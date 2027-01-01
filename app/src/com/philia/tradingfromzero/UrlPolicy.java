@@ -45,12 +45,21 @@ public final class UrlPolicy {
         return isHttp(url) && !isSiteUrl(url);
     }
 
-    /** Schemes handed to the system: mail, phone, sms, store links, app intents. */
+    /** Schemes that are never navigated to and never handed out: they only carry an attack. */
+    public static boolean isBlockedScheme(String url) {
+        if (url == null) return true;
+        String u = url.trim().toLowerCase(Locale.ROOT);
+        if (u.isEmpty()) return true;
+        return u.startsWith("javascript:") || u.startsWith("data:") || u.startsWith("file:")
+                || u.startsWith("content:") || u.startsWith("blob:") || u.startsWith("intent:")
+                || u.startsWith("market:") || u.startsWith("about:");
+    }
+
+    /** Schemes handed to the system: mail, phone and sms only. */
     public static boolean isHandoffScheme(String url) {
         if (url == null) return false;
         String u = url.trim().toLowerCase(Locale.ROOT);
         return u.startsWith("mailto:") || u.startsWith("tel:") || u.startsWith("sms:")
-                || u.startsWith("smsto:") || u.startsWith("intent:") || u.startsWith("market:")
-                || u.startsWith("whatsapp:");
+                || u.startsWith("smsto:") || u.startsWith("whatsapp:");
     }
 }

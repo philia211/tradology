@@ -21,7 +21,11 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /**
  * The shell. The app itself lives on the server: this is one full-screen WebView with no
@@ -36,6 +40,13 @@ public class MainActivity extends Activity {
     private WebView web;
     private LinearLayout notice;
     private OfflineCache cache;
+    /* 31 Dec (owner): the app shows a new build within seconds even when the page it is holding is
+       older than the shell that runs it. The shell itself asks for build.json, compares it with the
+       stamp of the page it has, and reloads when they differ — no page script involved, so a page
+       that predates the watcher still updates. */
+    private final android.os.Handler watchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private volatile boolean watching = false;
+    private volatile long lastReloadAt = 0L;
     private static final int REQ_FILE = 4811;
     private static final int REQ_MEDIA = 4812;
     private ValueCallback<Uri[]> pendingFiles;
@@ -65,7 +76,22 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        // 31 Dec, hardening: the page needs none of these, and each one is a way in
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
+        s.setSaveFormData(false);
+        s.setGeolocationEnabled(false);
+        if (Build.VERSION.SDK_INT >= 21) s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setUserAgentString(s.getUserAgentString().replace("; wv", ""));
+        // release builds never expose a remote debugging socket
+        try {
+            if (Build.VERSION.SDK_INT >= 19) WebView.setWebContentsDebuggingEnabled(false);
+        } catch (Throwable ignored) {
+        }
         web.addJavascriptInterface(new Fullscreen(), "TZShell");
         web.setBackgroundColor(0xFF223A5E);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -117,6 +143,7 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl(UrlPolicy.HOME_URL);
+        startBuildWatch();
 
         // only ever shown when a newer shell exists, which is a code change and nothing else
         try {
@@ -193,6 +220,8 @@ public class MainActivity extends Activity {
     private boolean handoff(String url) {
         if (url == null) return false;
         if (UrlPolicy.isSiteUrl(url)) return false;
+        // javascript:, data:, file:, content:, blob:, intent:, market: never leave the app
+        if (UrlPolicy.isBlockedScheme(url)) return true;
         try {
             if (UrlPolicy.isHandoffScheme(url) || UrlPolicy.isExternalHttp(url)) {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -213,7 +242,78 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        startBuildWatch();
+        checkBuild();
+    }
+
+    private void startBuildWatch() {
+        if (watching) return;
+        watching = true;
+        watchHandler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!watching) return;
+                checkBuild();
+                watchHandler.postDelayed(this, 5000);
+            }
+        }, 4000);
+    }
+
+    private void checkBuild() {
+        final WebView w = web;
+        if (w == null) return;
+        new Thread(new Runnable() { public void run() {
+            final String want = fetchBuild();
+            if (want == null) return;
+            w.post(new Runnable() { public void run() {
+                try {
+                    w.evaluateJavascript("(function(){var m=document.querySelector('meta[name=tz-build]');return m?String(m.content):'';})()",
+                        new ValueCallback<String>() {
+                            @Override public void onReceiveValue(String got) {
+                                String have = got == null ? "" : got.replace("\"", "");
+                                if (have.length() == 0 || want.equals(have)) return;
+                                long now = System.currentTimeMillis();
+                                if (now - lastReloadAt < 10000L) return;
+                                lastReloadAt = now;
+                                w.reload();
+                            }
+                        });
+                } catch (Throwable ignored) { }
+            }});
+        }}).start();
+    }
+
+    /** The published build id, asked for with no cache of any kind. */
+    private static String fetchBuild() {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(UrlPolicy.ORIGIN + "/build.json?t=" + System.currentTimeMillis()).openConnection();
+            c.setUseCaches(false);
+            c.setConnectTimeout(6000);
+            c.setReadTimeout(8000);
+            c.setRequestProperty("Cache-Control", "no-store");
+            c.setRequestProperty("Accept-Encoding", "identity");
+            if (c.getResponseCode() != 200) return null;
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            in.close();
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"build\"\\s*:\\s*\"?([0-9]+)")
+                    .matcher(new String(out.toByteArray(), "UTF-8"));
+            return m.find() ? m.group(1) : null;
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        watching = false;
         if (web != null) {
             try {
                 web.destroy();

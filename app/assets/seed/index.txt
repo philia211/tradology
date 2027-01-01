@@ -5,8 +5,10 @@ f4694d58ee8c4cb166b1fc7d6a7fbc3de304426d	text/css; charset=utf-8	https://trading
 1bc1429467a9cd8375bdb7c7400bb73990d446e6	application/javascript	https://trading-from-zero-efh.pages.dev/account.js
 aa93fd30e613bcaf85f59ee29400d6d92441929c	text/css; charset=utf-8	https://trading-from-zero-efh.pages.dev/gate.css
 b52aaf8daa7d808978c248cadbfb904f225c4119	application/javascript	https://trading-from-zero-efh.pages.dev/gate.js
+8417582416e14f74c8e5fa6c083a794cfc3a0bec	application/javascript	https://trading-from-zero-efh.pages.dev/argon2.js
 fc8e152b4b83132ee7394958eb32b6f4371d50cc	application/javascript	https://trading-from-zero-efh.pages.dev/stagger.js
 d76a7565d492d39e182e854fcdae18d7f494ee70	application/json	https://trading-from-zero-efh.pages.dev/build.json
+3c24fca195e0486556997cf8acb3fa7f2c1f26ac	text/html; charset=utf-8	https://trading-from-zero-efh.pages.dev/404.html
 939d7015e3a71e2344ff5094c80bb33d033deb88	font/otf	https://trading-from-zero-efh.pages.dev/assets/PQNVRRKH.otf
 21f370d6d8606a4b51a5aa3f8767fc82fdaec806	font/woff2	https://trading-from-zero-efh.pages.dev/assets/tajawal-800-latin.woff2
 acbf1c16b08a203d8da00550e2a456066520c5b7	font/woff2	https://trading-from-zero-efh.pages.dev/assets/ESVYJHOG.woff2

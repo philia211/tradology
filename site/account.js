@@ -729,8 +729,8 @@
     var p2 = (screen.querySelector('.tz-au-pw2') || {}).value || '';
     nm = nm.trim();
     if (nm.length < 2) return err('اكتب اسمك.');
-    if (un.length < 3) return err('اسم المستخدم خاصو 3 حروف على الأقل.');
-    if (p1.length < 6) return err('كلمة المرور خاصها 6 حروف على الأقل.');
+    if (un.length < 3) return err('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.');
+    if (p1.length < 6) return err('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
     if (p1 !== p2) return err('كلمتا المرور غير متطابقتين.');
     err('');
     var s = salt(), iter = 120000;
@@ -750,7 +750,7 @@
   function doSignin(){
     var a = load() || {};
     var pw = (screen.querySelector('.tz-au-pw') || {}).value || '';
-    if (!pw) return err('دخل كلمة المرور.');
+    if (!pw) return err('أدخل كلمة المرور.');
     err('');
     check(pw, a).then(function(ok){
       if (!ok) return err('كلمة المرور غير صحيحة.');
@@ -862,7 +862,7 @@
     function bad(msg){ if (err) { err.textContent = msg; } setSaveState(sheet.querySelector('.tz-e-save'), 'idle'); }
     if (nm.length < 2) return bad('الاسم قصير جدًا.');
     if (un.length < 3) return bad('اسم المستخدم قصير جدًا.');
-    if (pw.length < 6) return bad('كلمة المرور خاصها 6 حروف على الأقل.');
+    if (pw.length < 6) return bad('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
     var a = load() || {};
     a.name = nm; a.user = un;
     var s = salt(), iter = 120000;

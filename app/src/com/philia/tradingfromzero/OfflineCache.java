@@ -115,11 +115,19 @@ final class OfflineCache {
 
         HttpURLConnection conn = null;
         try {
-            conn = (HttpURLConnection) new URL(url).openConnection();
+            /* 1 Jan (owner: every change must reach the phone with no reinstall): the live page is
+               always fetched fresh. no-store on the request and a unique parameter on the URL, so
+               neither the WebView cache nor any proxy can answer with an older page. The cache key
+               stays the plain URL, so the bundled copy is still there for a real offline start. */
+            String fetchUrl = url + (url.indexOf('?') >= 0 ? "&" : "?") + "_=" + System.currentTimeMillis();
+            conn = (HttpURLConnection) new URL(fetchUrl).openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(15000);
             conn.setInstanceFollowRedirects(true);
             conn.setRequestProperty("Accept-Encoding", "identity");
+            conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
+            conn.setRequestProperty("Pragma", "no-cache");
+            conn.setUseCaches(false);
             int code = conn.getResponseCode();
             if (code >= 200 && code < 300) {
                 java.io.InputStream stream = conn.getInputStream();

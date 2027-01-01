@@ -12767,7 +12767,7 @@ button:focus-visible,
 }
 .L-featsp .h-row {
   background: #F3F8FD !important;
-  border: 1px solid #F3F8FD !important;
+  border: 1px solid transparent !important;
   border-radius: 14px !important;
   padding: 12px 14px !important;
   box-shadow: none !important;
@@ -23719,7 +23719,7 @@ button:focus-visible,
 }
 .root .PG-wrap .PG-btrack {
   background: #F3F8FD !important;
-  border: 1px solid #F3F8FD !important;
+  border: 1px solid transparent !important;
   border-radius: 8px;
   padding: 2px;
 }
@@ -24012,7 +24012,7 @@ button:focus-visible,
   border-radius: 7px;
   overflow: hidden;
   background: #F3F8FD !important;
-  border: 1px solid #F3F8FD !important;
+  border: 1px solid transparent !important;
 }
 .root .PG-wrap.DB .DB-track i {
   display: block;
@@ -24024,7 +24024,7 @@ button:focus-visible,
   background: #4D79A8 !important;
 }
 .root .PG-wrap.DB .DB-bar.now .DB-track {
-  border-color: #9FC0E3 !important;
+  border-color: transparent !important;
 }
 .root .PG-wrap.DB .DB-blab {
   font-size: 9.5px;
@@ -24482,8 +24482,8 @@ button:focus-visible,
   outline: none;
 }
 .root .PG-wrap.DB .DB-bar:focus-visible {
-  outline: 2px solid #9FC0E3;
-  outline-offset: 2px;
+  outline: none !important;
+  outline-offset: 0 !important;
   border-radius: 9px;
 }
 .root .PG-wrap.DB .DB-tip {
@@ -24877,8 +24877,7 @@ button:focus-visible,
 .root .N1-row:active,
 .root .h-row:active,
 .root .scard:active,
-.root .tool:active,
-.root .DB-bar:active {
+.root .tool:active {
   transform: translateY(1px) scale(.988);
   filter: brightness(.97);
   box-shadow: var(--p-in) !important;
@@ -24915,8 +24914,8 @@ button:focus-visible,
 .root summary:focus-visible,
 .root [role=button]:focus-visible,
 .root .DB-bar:focus-visible {
-  outline: 2px solid #4D79A8;
-  outline-offset: 2px;
+  outline: none !important;
+  outline-offset: 0 !important;
   border-radius: 10px;
 }
 @media (hover: none) {
@@ -25467,7 +25466,7 @@ button:focus-visible,
   padding: 10px 10px 10px 12px;
   border-radius: 12px;
   background: #F3F8FD !important;
-  border: 1px solid #F3F8FD !important;
+  border: 1px solid transparent !important;
   text-decoration: none !important;
   border-inline-start: 4px solid #D0E1F2 !important;
 }
@@ -25975,7 +25974,6 @@ button:focus-visible,
 .root .h-row:active,
 .root .scard:active,
 .root .tool:active,
-.root .DB-bar:active,
 .root .DN-row:active,
 .root .tick:active {
   transform: scale(.988);
@@ -26674,8 +26672,8 @@ body,
   box-shadow: none !important;
 }
 .root .PG-wrap.DB .DB-bar:focus-visible {
-  outline: 2px solid #9FC0E3 !important;
-  outline-offset: 2px !important;
+  outline: none !important;
+  outline-offset: 0 !important;
 }
 .root .PG-wrap.DB .DB-blab,
 .root .PG-wrap.DB .DB-bar * {
@@ -26969,7 +26967,6 @@ body,
 .root .q-btn:active,
 .root .stepbtn:active,
 .root .langbtn:active,
-.root .DB-bar:active,
 .root .DB-cta:active,
 .root .DB-x:active,
 .root .drawer-x:active,
@@ -29032,11 +29029,8 @@ html.tz-fslock .VP-expand { display: none !important; }
 /* 1. the chart bars: the pale press block painted the whole column, knocked the rounded
    track out and turned its near-white border into a ring. The bar keeps the dip and the
    slight dim it was approved with, and nothing else changes. */
-.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-}
+/* 31 Dec: the pale press that painted the whole bar column was removed at its source
+   (the bar is no longer in the blanket pressed-state block), and the bar draws no focus ring. */
 
 /* 2. the account avatar: the button behind the photo was a square, so a press drew a pale
    square around a round avatar. The button is now the same circle as the ring, and the
@@ -29073,4 +29067,58 @@ html.tz-fslock .VP-expand { display: none !important; }
 }
 .root .PG-wrap.DB .DB-pmeta {
   align-self: center;
+}
+
+
+/* ---------- 31 Dec: the press lives on the column only ----------
+   The bar itself paints nothing in any state; the pressed tint goes on the track, and the
+   digits sit on the sheet's own colour so no ancestor's press can show behind them. */
+.root .PG-wrap.DB .DB-modal.chart .DB-bar,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-track {
+  background: #9FC0E3 !important;
+  border-color: transparent !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-blab {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
+  transform: none !important;
+  filter: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  color: #4D79A8 !important;
+  -webkit-text-fill-color: #4D79A8 !important;
+  opacity: 1 !important;
+  font-weight: inherit !important;
 }

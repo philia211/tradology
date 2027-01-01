@@ -11,7 +11,7 @@ mkdir -p "$OUT" gen obj dex
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest AndroidManifest.xml \
   "$OUT/res.zip" --java gen \
   --min-sdk-version 21 --target-sdk-version 34 \
-  --version-code 17 --version-name 3.8 -A assets
+  --version-code 18 --version-name 3.9 -A assets
 
 "$HOME/jdk/bin/javac" -encoding UTF-8 -source 8 -target 8 -Xlint:-options \
   -bootclasspath "$JAR" -d obj $(find src gen -name '*.java')

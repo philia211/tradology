@@ -195,13 +195,13 @@
     var a = acct();
     if (!a || !a.hash) return fail('لا يوجد حساب على هذا الجهاز.');
     var u = normUser(userEl.value), p = passEl.value;
-    if (!u || !p) return fail('دخل اسم المستخدم وكلمة المرور.');
+    if (!u || !p) return fail('أدخل اسم المستخدم وكلمة المرور.');
     if (u !== a.user) { passEl.value = ''; try { passEl.focus(); } catch(e){} return fail('اسم المستخدم أو كلمة المرور غير صحيحة.'); }
     verifyPass(p, a).then(function(ok){
       if (!ok) { passEl.value = ''; try { passEl.focus(); } catch(e){} return fail('اسم المستخدم أو كلمة المرور غير صحيحة.'); }
       // a record made with the old scheme is upgraded here, once, with the password he just typed
       upgradePass(a, p).then(function(a2){ grant(a2 || a, p); }, function(){ grant(a, p); });
-    }).catch(function(){ fail('ما قدرناش نتحققو. عاود.'); });
+    }).catch(function(){ fail('تعذّر التحقق. أعد المحاولة.'); });
   }
 
   function signup(){
@@ -211,8 +211,8 @@
     var p2 = (gate.querySelector('.g-pass2') || {}).value || '';
     nm = nm.trim();
     if (nm.length < 2) return fail('اكتب اسمك.');
-    if (un.length < 3) return fail('اسم المستخدم خاصو 3 حروف على الأقل.');
-    if (p1.length < 6) return fail('كلمة المرور خاصها 6 حروف على الأقل.');
+    if (un.length < 3) return fail('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.');
+    if (p1.length < 6) return fail('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
     if (p1 !== p2) return fail('كلمتا المرور غير متطابقتين.');
     errEl.classList.remove('on');
     var s = salt(), iter = 120000, prev = acct() || {};
@@ -221,7 +221,7 @@
       return hash(p1, s, iter).then(function(h){
         return {name: nm, user: un, salt: s, iter: iter, hash: h, photo: prev.photo || '', at: Date.now()};
       });
-    }).then(function(rec){ grant(rec, p1); }).catch(function(){ fail('ما قدرناش نحفظو. عاود.'); });
+    }).then(function(rec){ grant(rec, p1); }).catch(function(){ fail('تعذّر الحفظ. أعد المحاولة.'); });
   }
 
   function submit(){

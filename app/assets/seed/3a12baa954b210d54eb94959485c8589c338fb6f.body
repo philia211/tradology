@@ -1,0 +1,1645 @@
+
+/* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
+.root .side:is(.open, .tz-closing) .side-brand {
+  height: 70px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(160deg, rgba(243,248,253,.135) 0%, rgba(243,248,253,.075) 45%, rgba(243,248,253,.045) 100%) !important;
+  border: 1px solid rgba(243,248,253,.38) !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 0 rgba(243,248,253,.60), 0 16px 30px -16px rgba(34,58,94,.65) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15) !important;
+  backdrop-filter: blur(14px) saturate(1.15) !important;
+  color: #F3F8FD !important;
+  overflow: hidden !important;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-av {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #223A5E;
+  border: 1.5px solid #9FC0E3;
+  color: #F3F8FD;
+  font-family: Tajawal, "Noto Sans Arabic", -apple-system, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 41px;
+  text-align: center;
+  overflow: hidden;
+  display: block;
+  box-sizing: border-box;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: right;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-meta b {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #F3F8FD !important;
+  letter-spacing: .2px !important;
+  line-height: 1.25 !important;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-tag {
+  font-family: "GT America", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9FC0E3;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  direction: ltr;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-chev {
+  flex: 0 0 auto;
+  color: #D0E1F2;
+  display: block;
+}
+.root .side:is(.open, .tz-closing) .side-sub { display: none !important; }
+.root .side:is(.open, .tz-closing) .side-sub + .side-lbl { margin-top: 7px !important; }
+
+/* no progress row in the drawer: its content lives in the account screen */
+.root .side .s-row[href="#/progress"] { display: none !important; }
+
+/* the account screen: profile header, then the progress dashboard embedded as it is */
+.tz-acc {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 600 !important;
+  display: none;
+  overflow: hidden;
+  background: transparent;
+  direction: rtl;
+  font-family: Tajawal, "Noto Sans Arabic", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #223A5E;
+}
+.tz-acc-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #D0E1F2;
+  border-radius: 0;
+}
+.tz-acc-clones { position: absolute; inset: 0; pointer-events: none; }
+.tz-acc-clones > span { position: absolute; margin: 0; }
+.tz-cl-av {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #223A5E;
+  border: 1.5px solid #9FC0E3;
+  color: #F3F8FD;
+  font-weight: 800;
+  font-size: 26px;
+  box-sizing: border-box;
+}
+.tz-cl-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #F3F8FD;
+  letter-spacing: .5px;
+  line-height: 36px;
+  text-align: right;
+}
+.tz-cl-tag {
+  font-family: "GT America", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #9FC0E3;
+  line-height: 21px;
+  text-align: right;
+}
+.tz-acc-in {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 0 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.tz-acc-head {
+  background: #223A5E;
+  padding: 10px 10px 16px;
+  border-radius: 0 0 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.tz-acc-bar {
+  background: transparent;
+  border-radius: 18px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+.tz-acc-back {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #355982;
+  border: 1px solid #4D79A8;
+  color: #F3F8FD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tz-acc-back:active,
+.tz-acc-back.is-pr { background: #4D79A8; }
+.tz-acc-bar b { font-size: 14px; font-weight: 700; color: #F3F8FD; }
+.tz-acc-id {
+  margin: 0;
+  background-color: transparent;
+  background-image: linear-gradient(160deg, rgba(243,248,253,.135) 0%, rgba(243,248,253,.075) 45%, rgba(243,248,253,.045) 100%);
+  border: 1px solid rgba(243,248,253,.38);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(243,248,253,.60), 0 16px 30px -16px rgba(34,58,94,.65);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.tz-acc-av {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #223A5E;
+  border: 1.5px solid #9FC0E3;
+  color: #F3F8FD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  box-sizing: border-box;
+}
+.tz-acc-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: right; flex: 1 1 auto; }
+.tz-acc-name { font-size: 20px; font-weight: 800; color: #F3F8FD; letter-spacing: .5px; }
+.tz-acc-sub {
+  font-family: "GT America", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #9FC0E3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: ltr;
+  text-align: right;
+}
+.tz-acc-embed { display: block; }
+.tz-acc-embed .main { min-height: 0; }
+.tz-acc-hold { height: 120px; display: flex; align-items: center; justify-content: center; }
+.tz-acc-hold span {
+  width: 26px; height: 26px; border-radius: 999px;
+  border: 2px solid #9FC0E3; border-top-color: #223A5E;
+  animation: tzAccSpin .7s linear infinite;
+}
+@keyframes tzAccSpin { to { transform: rotate(360deg); } }
+.tz-acc.tz-busy .DB-ref { opacity: .45; pointer-events: none; }
+
+
+/* morph: the panel is a clip window over the settled screen, never a scaled page */
+.tz-acc { overflow: visible; }
+.tz-acc-frame { background: #D0E1F2; overflow: hidden; will-change: clip-path; }
+.tz-cl-card {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(0, 0, 0, 0);
+  background-clip: padding-box;
+  pointer-events: none;
+}
+
+/* the account card reads as the same family as the progress card: same fill, radius, weight */
+.root .side:is(.open, .tz-closing) .side-brand {
+  background-color: #355982 !important;
+  background-image: linear-gradient(158deg, #4D79A8 0%, #355982 55%, #223A5E 100%) !important;
+  border: 1px solid #4D79A8 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 32px -22px rgba(34, 58, 94, .9) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.tz-cl-card { overflow: hidden; border-width: 1px; }
+.tz-cl-grad {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(158deg, #4D79A8 0%, #355982 55%, #223A5E 100%);
+  pointer-events: none;
+}
+/* the travelling card paints above the settled content, so the header is inside its card */
+.tz-acc-in { z-index: 1; }
+.tz-acc-clones { z-index: 3; }
+
+/* the dashboard clone is already laid out and must be fully visible from the first morph frame */
+.tz-acc-embed .page-fade { animation: none !important; opacity: 1 !important; transform: none !important; }
+
+/* ---------- arrival, owner reference 2026-12-12 (Arkiv): the page comes in plainly over the
+   dimmed drawer, then its blocks arrive one at a time, each rising a little and fading in.
+   No clip window, no element travel, no scale. ---------- */
+.tz-acc-frame { display: none !important; }
+.tz-acc-clones { display: none !important; }
+.tz-acc-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 58, 94, .45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.tz-acc-in {
+  z-index: 1;
+  background: #F3F8FD;
+  will-change: opacity;
+  box-shadow: 14px 0 34px -20px rgba(34, 58, 94, .55);
+}
+
+/* ---------- account: sign-in, sign-up, and the profile card, owner request 2026-12-15 ---------- */
+.tz-acc-id {
+  display: block !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.tz-pc {
+  background-image: linear-gradient(158deg, #4D79A8 0%, #355982 55%, #223A5E 100%);
+  border: 1px solid #4D79A8;
+  border-radius: 18px;
+  box-shadow: 0 18px 32px -22px rgba(34, 58, 94, .9);
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.tz-pc-photo {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tz-pc-ring {
+  display: block;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid rgba(243, 248, 253, .55);
+  box-shadow: 0 10px 22px -12px rgba(34, 58, 94, .9);
+  background: #223A5E;
+  box-sizing: border-box;
+}
+.tz-pc-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tz-pc-ring span {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; font-size: 34px; font-weight: 800; color: #F3F8FD;
+}
+.tz-pc-pen, .tz-au-pen {
+  position: absolute; right: -2px; bottom: 2px;
+  width: 30px; height: 30px; border-radius: 999px;
+  background: #F3F8FD; color: #223A5E;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #355982;
+  box-shadow: 0 6px 14px -6px rgba(34, 58, 94, .9);
+  box-sizing: border-box;
+}
+.tz-pc-info {
+  width: 100%;
+  background: rgba(243, 248, 253, .10);
+  border: 1px solid rgba(243, 248, 253, .22);
+  border-radius: 16px;
+  padding: 2px 12px;
+  box-sizing: border-box;
+}
+.tz-pc-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 46px;
+  border-bottom: 1px solid rgba(243, 248, 253, .14);
+  cursor: pointer;
+}
+.tz-pc-row:last-child { border-bottom: 0; }
+.tz-pc-row > span { font-size: 12.5px; color: #D0E1F2; }
+.tz-pc-row > b {
+  font-size: 14px; font-weight: 700; color: #F3F8FD;
+  max-width: 64%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#root .tz-acc .tz-pc-in {
+  flex: 1 1 auto; min-width: 0;
+  background: #223A5E !important;
+  border: 1px solid #4D79A8 !important;
+  border-radius: 10px !important;
+  color: #F3F8FD !important;
+  -webkit-text-fill-color: #F3F8FD !important;
+  font: inherit; font-size: 14px !important;
+  padding: 8px 10px !important;
+  text-align: right; outline: none;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  height: auto !important;
+  box-sizing: border-box;
+}
+#root .tz-acc .tz-pc-in[dir=ltr] { text-align: left; }
+.tz-pc-pass {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; min-height: 48px; padding: 0 12px;
+  background: rgba(243, 248, 253, .10);
+  border: 1px solid rgba(243, 248, 253, .22);
+  border-radius: 14px;
+  color: #F3F8FD; font: inherit; cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.tz-pc-pass > span { font-size: 12.5px; color: #D0E1F2; }
+.tz-pc-pass > b { margin-inline-start: auto; font-size: 16px; letter-spacing: 2px; color: #F3F8FD; }
+.tz-pc-pass > i { display: flex; color: #9FC0E3; }
+.tz-pc-pass.is-ok { border-color: #9FC0E3; background: rgba(243, 248, 253, .18); }
+
+/* the way out stands on the page itself, under the navy block: its own surface, its own edge */
+#root .tz-acc .tz-acc-out {
+  position: relative; z-index: 1;
+  padding: 0 10px;
+}
+#root .tz-acc .tz-pc-out {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 50px;
+  margin: 18px 0 4px; padding: 0 14px;
+  background: #FFFFFF !important;
+  border: 1px solid #9FC0E3 !important;
+  border-radius: 16px;
+  box-shadow: 0 12px 22px -18px rgba(34, 58, 94, .55) !important;
+  color: #223A5E;
+  font: inherit; font-size: 13.5px; font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  will-change: transform, opacity;
+}
+/* the navy block sits above the pill, so the pill can slide up under it and come back out */
+#root .tz-acc .tz-acc-head { position: relative; z-index: 2; }
+
+/* ---------- the avatar itself ---------- */
+#root .tz-acc .tz-av-img {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+#root .tz-acc .tz-av-img svg { width: 100%; height: 100%; display: block; }
+#root .tz-acc .tz-pc-ring .tz-av-img svg { width: 100%; height: 100%; }
+#root .tz-acc .side-brand .tz-av .tz-av-img svg { width: 100%; height: 100%; }
+
+/* ---------- the picker ---------- */
+#root .tz-acc .tz-avp { position: absolute; inset: 0; z-index: 9; display: none; }
+#root .tz-acc .tz-avp.is-on { display: block; }
+#root .tz-acc .tz-avp-bd {
+  position: absolute; inset: 0;
+  background: rgba(34, 58, 94, .58);
+}
+#root .tz-acc .tz-avp-card {
+  position: absolute; left: 10px; right: 10px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 14px 14px;
+  background-color: #355982 !important;
+  background-image: linear-gradient(158deg, #4D79A8 0%, #355982 55%, #223A5E 100%) !important;
+  border: 1px solid #4D79A8;
+  border-radius: 20px;
+  box-shadow: 0 26px 44px -26px rgba(34, 58, 94, .95);
+  box-sizing: border-box;
+}
+#root .tz-acc .tz-avp-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 0 2px 12px;
+}
+#root .tz-acc .tz-avp-top > b { font-size: 15px; font-weight: 700; color: #F3F8FD; }
+#root .tz-acc .tz-avp-x {
+  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: #D0E1F2; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#root .tz-acc .tz-avp-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+}
+#root .tz-acc .tz-avp-av {
+  position: relative; display: block; width: 100%;
+  padding: 0; margin: 0; border: 0; background: transparent !important;
+  box-shadow: none !important; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#root .tz-acc .tz-avp-ring {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; aspect-ratio: 1 / 1;
+  background: #223A5E; border: 1px solid #4D79A8; border-radius: 999px;
+  color: #F3F8FD; box-sizing: border-box; overflow: hidden;
+}
+#root .tz-acc .tz-avp-ring svg { width: 100%; height: 100%; display: block; }
+#root .tz-acc .tz-avp-av.is-on .tz-avp-ring { border: 2px solid #9FC0E3; background: #355982; }
+#root .tz-acc .tz-avp-check {
+  position: absolute; right: -1px; bottom: -1px;
+  width: 19px; height: 19px; border-radius: 999px;
+  display: none; align-items: center; justify-content: center;
+  background: #F3F8FD; color: #223A5E; font-size: 11px; font-weight: 800;
+  border: 2px solid #355982; box-sizing: border-box;
+}
+#root .tz-acc .tz-avp-av.is-on .tz-avp-check { display: flex; }
+#root .tz-acc .tz-avp-note {
+  margin: 14px 0 2px; text-align: center;
+  font-size: 11.5px; color: #9FC0E3;
+}
+#root .tz-acc .tz-pc-out > span { font-size: 13.5px; font-weight: 700; }
+#root .tz-acc .tz-pc-out.is-armed {
+  border-color: #4D79A8 !important;
+  background: #F3F8FD !important;
+  color: #223A5E;
+}
+#root .tz-acc .tz-pc-out:active { transform: translateY(1px); }
+.tz-pc-save {
+  background: #F3F8FD; color: #223A5E; border: 0; border-radius: 10px;
+  font: inherit; font-weight: 800; font-size: 12.5px; padding: 9px 14px;
+}
+.tz-au { padding: 0 10px; display: flex; flex-direction: column; gap: 12px; }
+.tz-au-card {
+  background-image: linear-gradient(158deg, #4D79A8 0%, #355982 55%, #223A5E 100%);
+  border: 1px solid #4D79A8;
+  border-radius: 18px;
+  box-shadow: 0 18px 32px -22px rgba(34, 58, 94, .9);
+  padding: 18px 16px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-sizing: border-box;
+}
+.tz-au-photo {
+  align-self: center; position: relative;
+  width: 88px; height: 88px;
+  border: 0; background: transparent; padding: 0; margin: 0 0 2px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tz-au-av {
+  display: block; width: 88px; height: 88px; border-radius: 999px;
+  overflow: hidden; border: 2px solid rgba(243, 248, 253, .55);
+  background: #223A5E; box-sizing: border-box;
+}
+.tz-au-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tz-au-av span {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%; font-size: 32px; font-weight: 800; color: #F3F8FD;
+}
+.tz-au-top { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+.tz-au-top .tz-au-av { width: 56px; height: 56px; flex: 0 0 auto; }
+.tz-au-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tz-au-who b { font-size: 16px; font-weight: 800; color: #F3F8FD; }
+.tz-au-who span {
+  font-family: "GT America", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-size: 11.5px; color: #9FC0E3; direction: ltr;
+}
+.tz-au-t {
+  font-size: 17px; font-weight: 800; color: #F3F8FD;
+  text-align: center; letter-spacing: .3px; margin: 2px 0 4px;
+}
+.tz-au-f { display: flex; flex-direction: column; gap: 6px; }
+.tz-au-f > span { font-size: 12px; color: #D0E1F2; }
+#root .tz-acc .tz-au-f input {
+  background: #223A5E !important;
+  border: 1px solid #4D79A8 !important;
+  border-radius: 12px !important;
+  color: #F3F8FD !important;
+  -webkit-text-fill-color: #F3F8FD !important;
+  font: inherit; font-size: 14.5px !important;
+  padding: 12px !important;
+  text-align: right; outline: none;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  height: auto !important;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+#root .tz-acc .tz-au-f input[dir=ltr] { text-align: left; }
+#root .tz-acc .tz-au-f input::placeholder { color: #9FC0E3 !important; -webkit-text-fill-color: #9FC0E3 !important; opacity: 1 !important; }
+#root .tz-acc .tz-au-f input:focus { border-color: #9FC0E3 !important; background: #223A5E !important; }
+.tz-au-err {
+  display: none;
+  font-size: 12.5px; color: #F3F8FD;
+  background: rgba(34, 58, 94, .45);
+  border: 1px solid rgba(243, 248, 253, .30);
+  border-radius: 10px; padding: 8px 10px;
+}
+.tz-au-btn {
+  margin-top: 4px; width: 100%; min-height: 48px;
+  border: 0; border-radius: 14px;
+  background: #F3F8FD; color: #223A5E;
+  font: inherit; font-size: 15px; font-weight: 800; letter-spacing: .3px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tz-au-btn:active { background: #D0E1F2; }
+.tz-au-note { font-size: 11.5px; color: #D0E1F2; text-align: center; line-height: 1.6; }
+.tz-au-foot { font-size: 11.5px; color: #355982; text-align: center; line-height: 1.6; padding: 0 12px; }
+
+/* ---------- the eye: he sees what he typed, on every password field ---------- */
+.tz-au-box { position: relative; display: block; }
+.tz-au-box input { padding-left: 46px !important; }
+#root .tz-acc .tz-au-eye {
+  position: absolute;
+  left: 6px; top: 50%;
+  transform: translateY(-50%);
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #9FC0E3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#root .tz-acc .tz-au-eye.is-on { color: #F3F8FD; }
+.tz-pc-pass {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.tz-pc-pass > b {
+  margin-inline-start: auto;
+  font-size: 16px; letter-spacing: 2px; color: #F3F8FD;
+  max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#root .tz-acc .tz-pc-eye,
+#root .tz-acc .tz-pc-penbtn {
+  width: 34px; height: 34px; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #9FC0E3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#root .tz-acc .tz-pc-eye.is-on { color: #F3F8FD; }
+
+/* one close only, and only while the drawer is hidden under the account page during a handoff:
+   the drawer must never be caught half-closed behind the page the owner just tapped */
+.tz-handoff .side,
+.tz-handoff .side.tz-closing,
+.tz-handoff .side:is(.open, .tz-closing) > * {
+  animation: none !important;
+  transition: none !important;
+}
+/* while the page steps away the drawer must not paint at all: it is already closed behind it */
+html.tz-handoff .root .side,
+html.tz-handoff .root .drawer-bd {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+.tz-pc-pass[data-shown="1"] > b { letter-spacing: .4px !important; font-size: 14px !important; }
+
+/* a window the app opens from the progress panel is raised above this page, so the account
+   stays on screen behind it instead of being closed */
+
+
+/* the app's window layer starts 2px down with 14px rounded corners, which lets the shell colour show
+   as a light line between the phone's status bar and the interface; while a window is up it has to
+   reach the top edge so the screen reads as one surface */
+.root .PG-wrap.DB .DB-modal {
+  inset: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- the entrance every screen shares: 12px rise, fade, 80ms apart, 220ms each ---------- */
+@keyframes tzRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.tz-stag > * { animation: tzRise 220ms cubic-bezier(.22,.61,.36,1) both; }
+.tz-stag > *:nth-child(1) { animation-delay: 0ms; }
+.tz-stag > *:nth-child(2) { animation-delay: 80ms; }
+.tz-stag > *:nth-child(3) { animation-delay: 160ms; }
+.tz-stag > *:nth-child(4) { animation-delay: 240ms; }
+.tz-stag > *:nth-child(5) { animation-delay: 320ms; }
+.tz-stag > *:nth-child(6) { animation-delay: 400ms; }
+.tz-stag > *:nth-child(7) { animation-delay: 480ms; }
+.tz-stag > *:nth-child(8) { animation-delay: 560ms; }
+.tz-stag > *:nth-child(9) { animation-delay: 640ms; }
+.tz-stag > *:nth-child(10) { animation-delay: 720ms; }
+.tz-stag > *:nth-child(n+11) { animation-delay: 800ms; }
+@media (prefers-reduced-motion: reduce) { .tz-stag > * { animation: none; } }
+
+/* ---------- account card: plain rows on the card, no dark filled boxes ---------- */
+.tz-pc-info{
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.tz-pc-row{ min-height: 50px; }
+.tz-pc-row > span{ font-size: 13px; color: #D0E1F2; }
+.tz-pc-row > b{ font-size: 14.5px; }
+/* the inline editor keeps the row's shape instead of turning into a navy box */
+#root .tz-acc .tz-pc-in{
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #9FC0E3 !important;
+  border-radius: 0 !important;
+  padding: 4px 0 !important;
+  text-align: start;
+  font-size: 14.5px !important;
+  color: #F3F8FD !important;
+  -webkit-text-fill-color: #F3F8FD !important;
+}
+#root .tz-acc .tz-pc-in[dir=ltr]{ text-align: left; }
+/* the password line is a row like the others: label, dots, then its two actions */
+.tz-pc-pass{
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(243, 248, 253, .14) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  min-height: 50px;
+  gap: 8px;
+}
+.tz-pc-pass > span{ font-size: 13px; }
+.tz-pc-pass > b{ margin-inline-start: auto; font-size: 15px; letter-spacing: 2px; }
+.tz-pc-pass[data-shown="1"] > b{ letter-spacing: .4px; }
+.tz-pc-note{
+  display: none;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #D0E1F2;
+  text-align: end;
+  max-width: 58%;
+}
+.tz-pc-pass[data-note="1"] .tz-pc-note{ display: block; }
+.tz-pc-pass[data-note="1"] > b{ display: none; }
+
+/* ---------- the card breathes, and the way out sits inside it ---------- */
+.tz-pc{
+  padding: 20px 16px 16px !important;
+  gap: 14px !important;
+}
+.tz-pc-row{ min-height: 56px !important; }
+.tz-pc-pass{ min-height: 56px !important; }
+#root .tz-acc .tz-acc-out{
+  padding: 0 !important;
+  width: 100%;
+}
+#root .tz-acc .tz-pc-out{
+  margin: 6px 0 0 !important;
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  background: #FFFFFF !important;
+  border: 1px solid #FFFFFF !important;
+  color: #223A5E !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+#root .tz-acc .tz-pc-out.is-armed{
+  background: #F3F8FD !important;
+  border-color: #F3F8FD !important;
+  color: #223A5E !important;
+}
+
+/* the note is the fallback for a device that holds no password: hidden unless it is needed,
+   and when it is needed it takes its own line under the row instead of squeezing the value */
+.tz-pc-pass{ flex-wrap: wrap; }
+.tz-pc-pass > i.tz-pc-note{
+  display: none !important;
+  flex: 0 0 100%;
+  order: 5;
+  margin-top: 2px;
+  max-width: 100%;
+  text-align: start;
+  font-size: 11.5px;
+}
+.tz-pc-pass[data-note="1"] > i.tz-pc-note{ display: block !important; }
+.tz-pc-pass[data-shown="1"] > b{
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px !important;
+  letter-spacing: .2px !important;
+}
+
+/* the row keeps a value while the note is up, and the note reads like the card's other
+   secondary text instead of a whisper */
+.tz-pc-pass[data-note="1"] > b{ display: block !important; }
+.tz-pc-pass > i.tz-pc-note{ font-size: 13px; line-height: 1.65; color: #D0E1F2; }
+
+/* the password is shown as it is: no dots, no eye, only the pencil to change it */
+.tz-pc-pass > b.tz-pc-pw{
+  font-size: 13.5px !important;
+  letter-spacing: .2px !important;
+  color: #F3F8FD;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- the card, as approved: the avatar sits inside the card, the info is a light
+   sheet under it, the password is plain, the way out is white inside the card ---------- */
+.tz-pc{
+  display: block !important;
+  padding: 16px 0 14px !important;
+  gap: 0 !important;
+  border-radius: 30px !important;
+  background: linear-gradient(180deg,#6E9ECC 0%,#4D79A8 34%,#223A5E 78%) !important;
+}
+.tz-pc .tz-pc-photo.tz-pc-av{ display: block; width: 140px; height: 140px; margin: 6px auto 18px; }
+.tz-pc .tz-pc-ring{
+  width: 140px; height: 140px; border: 0;
+  box-shadow: 0 0 0 3px rgba(243,248,253,.20), 0 12px 26px -14px rgba(34,58,94,.85);
+}
+.tz-c-sheet{
+  margin: 0 8px; background: #F3F8FD; border-radius: 26px;
+  padding: 14px 16px 12px; box-shadow: 0 10px 26px rgba(34,58,94,.35);
+}
+.tz-c-top{ display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+.tz-c-top .tz-pc-row{ min-height: 0 !important; border: 0 !important; padding: 0; }
+.tz-c-top .tz-pc-row > b{ font-size: 15px; font-weight: 800; color: #223A5E; max-width: 100%; }
+.tz-pc-penbtn{
+  width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0;
+  background: #D0E1F2; color: #223A5E; display: grid; place-items: center; flex: 0 0 34px;
+}
+.tz-pc-penbtn svg{ width: 17px; height: 17px; }
+.tz-c-sheet .tz-pc-row{
+  min-height: 0 !important; padding: 11px 0; border-bottom: 0; border-top: 1px solid rgba(34,58,94,.12);
+}
+.tz-c-sheet .tz-pc-row > span{ font-size: 12.5px; color: #355982; }
+.tz-c-sheet .tz-pc-row > b{ font-size: 13.5px; color: #223A5E; }
+.tz-c-sheet .tz-pc-pass{
+  min-height: 0 !important; padding: 11px 0; border: 0; border-top: 1px solid rgba(34,58,94,.12);
+  background: transparent !important;
+}
+.tz-c-sheet .tz-pc-pass > span{ font-size: 12.5px; color: #355982; }
+.tz-c-sheet .tz-pc-pass > b.tz-pc-pw{ font-size: 13.5px !important; letter-spacing: .2px !important; color: #223A5E; }
+.tz-c-sheet .tz-pc-note{ color: #355982 !important; font-size: 12.5px !important; }
+.tz-pc .tz-acc-out{ padding: 22px 8px 0 !important; }
+.tz-pc .tz-pc-out{ width: 100%; height: 46px; border-radius: 14px; background: #F3F8FD !important; color: #223A5E !important; }
+
+/* the app's global bold colour wins by !important, so the sheet states its own */
+#root .tz-acc .tz-c-top .tz-pc-row > b,
+#root .tz-acc .tz-c-sheet .tz-pc-row > b,
+#root .tz-acc .tz-c-sheet .tz-pc-pass > b.tz-pc-pw{ color: #223A5E !important; }
+#root .tz-acc .tz-c-sheet .tz-pc-row > span,
+#root .tz-acc .tz-c-sheet .tz-pc-pass > span{ color: #355982 !important; }
+#root .tz-acc .tz-pc .tz-acc-out{ padding: 22px 8px 0 !important; }
+#root .tz-acc .tz-pc .tz-pc-out{ margin: 0 !important; }
+
+/* ---------- audit pass: one ring you can see, one row rhythm, the pencil where it edits ---------- */
+#root .tz-acc .tz-pc .tz-pc-ring{
+  background: #355982 !important;
+  box-shadow: 0 0 0 3px rgba(208,225,242,.65), 0 12px 26px -14px rgba(34,58,94,.85) !important;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-row,
+#root .tz-acc .tz-c-sheet .tz-pc-pass{
+  min-height: 46px !important;
+  padding: 0 !important;
+  padding-inline-end: 44px !important;
+  position: relative;
+  align-items: center;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-row > b,
+#root .tz-acc .tz-c-sheet .tz-pc-pass > b{
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#root .tz-acc .tz-c-top .tz-pc-row{ padding-inline-end: 0 !important; }
+#root .tz-acc .tz-c-top .tz-pc-row > b{ font-size: 16px !important; font-weight: 800 !important; }
+#root .tz-acc .tz-c-sheet .tz-pc-penbtn{
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px; height: 34px;
+  background: #D0E1F2 !important;
+  color: #223A5E !important;
+  border: 0 !important;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-penbtn svg{ width: 17px; height: 17px; }
+#root .tz-acc .tz-c-sheet .tz-pc-row,
+#root .tz-acc .tz-c-sheet .tz-pc-pass{ justify-content: space-between !important; }
+#root .tz-acc .tz-c-sheet .tz-pc-pass > b{ margin-inline-start: 0 !important; }
+
+/* ---------- the Arabic font the app asks for, shipped with the app ----------
+   Until now every Tajawal declaration fell through to whatever Arabic font the device had,
+   so the card could render in a different face from the rest. These files travel with the
+   build; font-display:swap keeps text visible if one fails, and the stacks keep Noto Naskh
+   and system-ui behind it. */
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/tajawal-400-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/tajawal-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/tajawal-500-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/tajawal-500-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/tajawal-700-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/tajawal-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/tajawal-800-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face{ font-family: "Tajawal"; font-style: normal; font-weight: 800; font-display: swap; src: url("assets/tajawal-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* the single pencil opens the whole card; the fields read on the light sheet */
+#root .tz-acc .tz-c-sheet .tz-pc-row,
+#root .tz-acc .tz-c-sheet .tz-pc-pass{ padding-inline-end: 0 !important; }
+#root .tz-acc .tz-c-top .tz-pc-penbtn{
+  position: static; transform: none;
+  background: #D0E1F2 !important; color: #223A5E !important;
+}
+#root .tz-acc .tz-e-f{
+  display: flex; align-items: center; gap: 10px;
+  min-height: 46px; border-top: 1px solid rgba(34,58,94,.12);
+}
+#root .tz-acc .tz-e-f:first-child{ border-top: 0; }
+#root .tz-acc .tz-e-f > span{ flex: 0 0 auto; font-size: 12.5px; color: #355982; }
+#root .tz-acc .tz-e-in{
+  flex: 1 1 auto; min-width: 0; height: 38px;
+  border: 1px solid #9FC0E3 !important; border-radius: 10px !important;
+  background: #FFFFFF !important; color: #223A5E !important;
+  font: inherit; font-size: 13.5px !important; padding: 0 10px; text-align: right;
+  box-shadow: none !important;
+}
+#root .tz-acc .tz-e-in[dir="ltr"]{ text-align: left; }
+#root .tz-acc .tz-e-err{ min-height: 15px; padding-top: 5px; font-size: 12px; color: #223A5E; }
+#root .tz-acc .tz-e-btns{ display: flex; gap: 8px; padding-top: 6px; }
+#root .tz-acc .tz-e-save{
+  flex: 1 1 auto; height: 42px; border: 0 !important; border-radius: 12px !important;
+  background: #223A5E !important; color: #F3F8FD !important; font-size: 14px; font-weight: 700;
+}
+#root .tz-acc .tz-e-cancel{
+  flex: 0 0 96px; height: 42px; border: 1px solid #9FC0E3 !important; border-radius: 12px !important;
+  background: #FFFFFF !important; color: #355982 !important; font-size: 14px; font-weight: 700;
+}
+#root .tz-acc .tz-e-f{ min-height: 52px; }
+#root .tz-acc .tz-e-f > span{ min-width: 74px; }
+#root .tz-acc .tz-e-in{
+  height: 40px !important;
+  outline: none !important;
+  -webkit-appearance: none;
+}
+#root .tz-acc .tz-e-in:focus{
+  outline: none !important;
+  border-color: #4D79A8 !important;
+  box-shadow: inset 0 0 0 1px #4D79A8 !important;
+}
+
+/* ---------- the password: hidden until the owner taps the eye (23 Dec) ---------- */
+#root .tz-acc .tz-c-sheet .tz-c-pwbox{
+  display: flex; align-items: center; gap: 8px;
+  direction: ltr; min-width: 0; flex: 0 1 auto;
+}
+#root .tz-acc .tz-c-sheet .tz-c-pwbox > b{
+  font-size: 13.5px !important;
+  letter-spacing: .2px !important;
+  color: #223A5E !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-eye{
+  flex: 0 0 auto; width: 30px; height: 30px; padding: 0; border: 0;
+  background: transparent; color: #4D79A8;
+  display: grid; place-items: center; border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-eye svg{ width: 19px; height: 19px; }
+#root .tz-acc .tz-c-sheet .tz-pc-eye.is-on{ color: #223A5E; }
+
+/* ---------- the drawer avatar: the same circle as the account page, art centred and whole ---------- */
+.root .side:is(.open, .tz-closing) .side-brand .tz-av{
+  background: #355982;
+  border: 0;
+  box-shadow: 0 0 0 3px rgba(208,225,242,.65);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-av .tz-av-img{
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+.root .side:is(.open, .tz-closing) .side-brand .tz-av .tz-av-img > svg{
+  width: 100% !important; height: 100% !important; display: block;
+}
+
+/* ---------- the inline new-password editor on the light sheet: it was white text on a white
+   sheet, so typing looked like nothing happened (owner, 23 Dec) ---------- */
+#root .tz-acc .tz-c-sheet .tz-pc-in{
+  background: #FFFFFF !important;
+  border: 1px solid #9FC0E3 !important;
+  border-radius: 10px !important;
+  padding: 0 10px !important;
+  height: 40px !important;
+  color: #223A5E !important;
+  -webkit-text-fill-color: #223A5E !important;
+  caret-color: #223A5E;
+  font-size: 13.5px !important;
+  text-align: right;
+  outline: none !important;
+  box-shadow: none !important;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-in:focus{
+  border-color: #4D79A8 !important;
+  box-shadow: inset 0 0 0 1px #4D79A8 !important;
+}
+#root .tz-acc .tz-c-sheet .tz-pc-save{
+  background: #223A5E !important;
+  color: #F3F8FD !important;
+  border-radius: 12px !important;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  flex: 0 0 auto;
+}
+/* the editor stays on one row: label, field, save */
+#root .tz-acc .tz-c-sheet .tz-pc-pass{ flex-wrap: nowrap !important; gap: 8px; }
+#root .tz-acc .tz-c-sheet .tz-pc-pass > span{ flex: 0 0 auto !important; }
+#root .tz-acc .tz-c-sheet .tz-pc-pass .tz-pc-in{ flex: 1 1 auto !important; min-width: 0 !important; }
+
+/* ---------- scroll progress line (26 Dec) ---------- */
+#tz-sp{
+  position: fixed; left: 0; right: 0; top: 0; height: 2px;
+  background: #6E9ECC;
+  transform: scaleX(0); transform-origin: 100% 50%;
+  opacity: 0; pointer-events: none; z-index: 124;
+  transition: opacity .16s linear;
+  will-change: transform;
+}
+#tz-sp.is-on{ opacity: 1; }
+@media (prefers-reduced-motion: reduce){ #tz-sp{ transition: none; } }
+
+/* ---------- the save button keeps its shape while it works (26 Dec) ---------- */
+#root .tz-acc .tz-e-save{ flex: 1 1 0; min-width: 108px; }
+#root .tz-acc .tz-e-save[data-st="busy"],
+#root .tz-acc .tz-e-save[data-st="done"]{ pointer-events: none; }
+#root .tz-acc .tz-e-save .tz-dot{
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; margin-inline-start: 7px; vertical-align: middle;
+  opacity: .35; animation: tzDot 900ms linear infinite;
+}
+@keyframes tzDot{ 0%,100%{ opacity: .25 } 50%{ opacity: 1 } }
+@media (prefers-reduced-motion: reduce){
+  #root .tz-acc .tz-e-save .tz-dot{ animation: none; opacity: .75; }
+}
+
+/* the save label never takes part in the button's sizing: the width is the row's, always */
+#root .tz-acc .tz-e-save{ position: relative; }
+#root .tz-acc .tz-e-save .tz-lbl{
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  gap: 0; pointer-events: none;
+}
+
+/* ---------- lessons page: the topic rows sit inside the step card (26 Dec) ---------- */
+.root.pg-courses .D1-rows{ gap: 6px !important; padding: 0 !important; }
+.root.pg-courses .D1-row{
+  margin: 0 !important;
+  width: 100% !important;
+  padding: 9px 10px !important;
+  border-top: 0 !important;
+  border-radius: 12px !important;
+}
+.root.pg-courses .D1-row + .D1-row{ border-top: 0 !important; }
+.root.pg-courses .D1-row.cur{
+  padding: 9px 10px !important;
+  border: 0 !important;
+  background: #D0E1F2 !important;
+}
+.root.pg-courses .D1-row.cur::before{ content: none !important; display: none !important; }
+
+/* topic page: no language filter row and no step card, so the first video row needs its own breathing room */
+.root .main .T1-card.on .T1-fold{ padding-top: 12px !important; }
+
+/* the notes moved into a sheet: the row of three buttons shares the width evenly */
+.root .main .L3-lesson .lesson-tools{ display: flex !important; gap: 6px !important; flex-wrap: nowrap !important; }
+.root .main .L3-lesson .lesson-tools .stepbtn{ flex: 1 1 0 !important; min-width: 0 !important; padding: 9px 4px !important; font-size: 11px !important; white-space: nowrap !important; }
+.root .main .L3-lesson .lesson-tools .stepbtn.tz-note{ flex: 0 0 auto !important; padding: 9px 11px !important; }
+/* the notes sheet: rises from the bottom, drags down to close, holds the same note */
+.root .tz-nm{
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(34, 58, 94, .42); touch-action: none;
+}
+.root .tz-ns{
+  width: 100%; max-width: 520px; box-sizing: border-box;
+  background: #F3F8FD; border-radius: 20px 20px 0 0;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -12px 34px rgba(34, 58, 94, .28);
+  display: flex; flex-direction: column; gap: 10px; will-change: transform;
+}
+.root .tz-ns-g{ display: block; width: 38px; height: 4px; border-radius: 999px; background: #D0E1F2; margin: 2px auto 4px; }
+.root .tz-ns-h{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.root .tz-ns-h b{ font-size: 13.5px; font-weight: 800; color: #223A5E; }
+.root .tz-ns-x{
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; border: 1px solid #D0E1F2;
+  background: #FFFFFF; color: #355982; font-size: 16px; line-height: 1; display: grid; place-items: center; padding: 0;
+}
+.root .tz-ns textarea{
+  width: 100%; box-sizing: border-box; min-height: 150px; resize: none; font-family: inherit;
+  border-radius: 14px; border: 1px solid #D0E1F2; background: #FFFFFF; color: #223A5E;
+  font-size: 13px; line-height: 1.6; padding: 11px 12px;
+}
+.root .tz-ns textarea::placeholder{ color: #9FC0E3; }
+
+/* the topic actions: three separate flat 2D buttons, pale blue bodies, navy words */
+.root .main .L3-lesson .lesson-tools{
+  display: flex !important; gap: 10px !important; flex-wrap: nowrap !important; align-items: stretch;
+}
+.root .main .L3-lesson .lesson-tools .stepbtn{
+  flex: 1 1 0 !important; min-width: 0 !important; padding: 9px 3px 10px !important;
+  font-size: 10.5px !important; line-height: 1.15 !important; white-space: nowrap !important;
+  border-radius: 13px !important;
+  background: rgba(208, 225, 242, .72) !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  color: #223A5E !important; -webkit-text-fill-color: #223A5E !important;
+  box-shadow: none !important;
+  transition: background .12s linear;
+}
+.root .main .L3-lesson .lesson-tools .stepbtn.tz-note{ flex: 1 1 0 !important; padding: 9px 3px 10px !important; }
+/* active: the body takes the deeper pale blue, the icon fills */
+.root .main .L3-lesson .lesson-tools .stepbtn.on{
+  background: #9FC0E3 !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+/* press: flat colour step only, no lift, no movement */
+.root .main .L3-lesson .lesson-tools .stepbtn:active,
+.root .main .L3-lesson .lesson-tools .stepbtn.is-pr{
+  transform: none !important;
+  filter: none !important;
+  background: rgba(110, 158, 204, .72) !important;
+  box-shadow: none !important;
+}
+/* the sheet's close control loses its frame too */
+.root .tz-ns-x{
+  border-color: transparent !important;
+  background: transparent !important;
+  color: #355982 !important;
+  -webkit-text-fill-color: #355982 !important;
+  transition: background .12s linear;
+}
+.root .tz-ns-x:active{ background: rgba(208, 225, 242, .62) !important; }
+
+/* the row of topic buttons is not a card of its own: it sits straight on the card */
+.root .main .L3-lesson .lesson-tools{
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+/* pressing one key must not flood the whole card */
+.root .main .L3-lesson:has(.lesson-tools .stepbtn:active){
+  background-color: #F3F8FD !important;
+  background-image: none !important;
+  border-color: #D0E1F2 !important;
+}
+
+/* the lesson card and the quiz card are separate cards: give them the same 18px air as the topic cards */
+.root .main .pg-lesson > .card{ margin-top: 18px !important; }
+.root .main .pg-lesson > .card:last-child{ margin-bottom: 18px !important; }
+
+/* the open step card's video list keeps air under it instead of touching the card edge */
+.root .main .T1-card.on{ padding-bottom: 14px !important; }
+
+/* ===== quiz: reads as a real exam paper ===== */
+.root .main .quizcard{
+  background:#F3F8FD !important; border:1px solid #D0E1F2 !important; border-radius:18px !important;
+  box-shadow:none !important; padding:18px 16px 16px !important;
+}
+.root .main .quizcard .sec-h{
+  background:none !important; background-image:none !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important;
+  font-size:16px !important; font-weight:800 !important; padding:0 !important; margin:0 !important; border:0 !important;
+  border-radius:0 !important; text-align:right !important; letter-spacing:0 !important;
+}
+.root .main .quizcard .area-sub{
+  background:none !important; color:#4D79A8 !important; font-size:11.5px !important; line-height:1.6 !important;
+  padding:7px 0 0 !important; margin:0 !important; border:0 !important;
+}
+.root .main .quizcard .quiz{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+.root .main .quizcard .qz-top{ display:flex !important; align-items:baseline !important; gap:6px !important; margin:16px 0 7px !important; }
+.root .main .quizcard .qz-count{ color:#223A5E !important; font-weight:800 !important; font-size:13px !important; }
+.root .main .quizcard .qz-count-l{ color:#4D79A8 !important; font-size:11.5px !important; }
+.root .main .quizcard .qz-bar{ height:5px !important; border-radius:3px !important; background:#D0E1F2 !important; overflow:hidden !important; margin:0 !important; }
+.root .main .quizcard .qz-bar i{ display:block !important; height:100% !important; background:#223A5E !important; border-radius:3px !important; transition:width .18s linear; }
+.root .main .quizcard .quiz-best{ color:#4D79A8 !important; font-size:11.5px !important; margin:10px 0 0 !important; }
+.root .main .quizcard .q{
+  background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  padding:16px 0 4px !important; margin:0 !important;
+}
+.root .main .quizcard .q + .q{ border-top:1px solid rgba(208,225,242,.95) !important; }
+.root .main .quizcard .q-t{
+  display:flex !important; align-items:flex-start !important; gap:10px !important; margin:0 0 10px !important;
+  color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; font-size:13px !important; font-weight:800 !important; line-height:1.6 !important;
+}
+.root .main .quizcard .qz-n{
+  flex:0 0 auto !important; width:24px !important; height:24px !important; border-radius:8px !important; background:#223A5E !important;
+  color:#F3F8FD !important; -webkit-text-fill-color:#F3F8FD !important; font-size:12px !important; font-weight:800 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+}
+.root .main .quizcard .qz-q{ flex:1 1 auto !important; }
+.root .main .quizcard .q-o{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; display:block !important; }
+.root .main .quizcard .q-btn{
+  display:flex !important; align-items:center !important; gap:10px !important; width:100% !important;
+  background:rgba(208,225,242,.55) !important; background-image:none !important; border:1px solid transparent !important;
+  border-radius:12px !important; box-shadow:none !important; padding:10px 11px !important; margin:0 0 8px !important;
+  text-align:right !important; color:#355982 !important; -webkit-text-fill-color:#355982 !important;
+  font-size:12.5px !important; line-height:1.55 !important; opacity:1 !important;
+}
+.root .main .quizcard .qz-l{
+  flex:0 0 auto !important; width:22px !important; height:22px !important; border-radius:50% !important; background:#F3F8FD !important;
+  color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; font-size:11px !important; font-weight:800 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+}
+.root .main .quizcard .qz-o{ flex:1 1 auto !important; }
+.root .main .quizcard .q-btn.q-pick{
+  background:#223A5E !important; background-image:none !important; color:#F3F8FD !important; -webkit-text-fill-color:#F3F8FD !important; font-weight:800 !important;
+}
+.root .main .quizcard .q-btn.q-pick .qz-l{ background:#F3F8FD !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; }
+.root .main .quizcard .q-btn.q-ok{
+  background:rgba(159,192,227,.55) !important; background-image:none !important; color:#223A5E !important;
+  -webkit-text-fill-color:#223A5E !important; font-weight:800 !important;
+}
+.root .main .quizcard .q-btn.q-ok .qz-l{ background:#223A5E !important; color:#F3F8FD !important; -webkit-text-fill-color:#F3F8FD !important; }
+.root .main .quizcard .q-btn.q-bad{
+  background:#9FC0E3 !important; background-image:none !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important;
+}
+.root .main .quizcard .q-btn.q-bad .qz-l{ background:#F3F8FD !important; color:#6E9ECC !important; -webkit-text-fill-color:#6E9ECC !important; }
+.root .main .quizcard .q-e{
+  display:flex !important; align-items:flex-start !important; gap:8px !important; margin:8px 0 2px !important;
+  padding:10px 12px !important; border-radius:12px !important; font-size:11.5px !important; line-height:1.65 !important;
+}
+.root .main .quizcard .q-e.ok{ background:rgba(208,225,242,.6) !important; color:#223A5E !important; }
+.root .main .quizcard .q-e.bad{ background:rgba(159,192,227,.35) !important; color:#223A5E !important; }
+.root .main .quizcard .qz-mark{ flex:0 0 auto !important; font-weight:800 !important; }
+.root .main .quizcard .stepbtn.wide{
+  background:#D0E1F2 !important; background-image:none !important; border:1px solid transparent !important; box-shadow:none !important;
+  color:#6E9ECC !important; -webkit-text-fill-color:#6E9ECC !important; border-radius:13px !important; padding:13px !important;
+  margin:14px 0 0 !important; font-weight:800 !important; font-size:12.5px !important; opacity:1 !important;
+}
+.root .main .quizcard .stepbtn.wide.qz-go{
+  background:#223A5E !important; color:#F3F8FD !important; -webkit-text-fill-color:#F3F8FD !important;
+}
+.root .main .quizcard .quiz-res{
+  display:flex !important; align-items:center !important; gap:12px !important; flex-wrap:wrap !important;
+  margin:16px 0 0 !important; padding:14px !important; border-radius:14px !important; background:rgba(208,225,242,.6) !important;
+}
+.root .main .quizcard .qz-score{ display:flex !important; align-items:baseline !important; color:#223A5E !important; }
+.root .main .quizcard .qz-score b{ font-size:26px !important; line-height:1 !important; font-weight:800 !important; color:#223A5E !important; }
+.root .main .quizcard .qz-score span{ font-size:13px !important; color:#4D79A8 !important; }
+.root .main .quizcard .qz-score-l{ flex:1 1 auto !important; font-size:11.5px !important; color:#4D79A8 !important; }
+.root .main .quizcard .quiz-res .stepbtn{
+  background:#F3F8FD !important; background-image:none !important; border:1px solid transparent !important; box-shadow:none !important;
+  color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; border-radius:11px !important; padding:10px 14px !important;
+  font-weight:800 !important; font-size:12px !important; margin:0 !important;
+}
+.root .main .quizcard .q-o{ display:flex !important; flex-direction:column !important; gap:0 !important; border:0 !important; background:none !important; }
+.root .main .quizcard .q-btn + .q-btn{ border-top:0 !important; }
+.root .main .quizcard .qz-bar{ margin:0 0 2px !important; }
+.root .main .quizcard .q{ padding:14px 0 2px !important; }
+.root .main .quizcard .qz-top{ margin:10px 0 7px !important; }
+/* corrected paper: the right answer carries the mark, the wrong pick stays light */
+.root .main .quizcard .q-btn.q-ok{ background:#9FC0E3 !important; background-image:none !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; font-weight:800 !important; }
+.root .main .quizcard .q-btn.q-ok .qz-l{ background:#223A5E !important; color:#F3F8FD !important; -webkit-text-fill-color:#F3F8FD !important; }
+.root .main .quizcard .q-btn.q-ok::after{ content:'✓' !important; flex:0 0 auto !important; margin-right:auto !important; color:#223A5E !important; font-weight:800 !important; font-size:13px !important; }
+.root .main .quizcard .q-btn.q-bad{ background:rgba(208,225,242,.5) !important; background-image:none !important; color:#6E9ECC !important; -webkit-text-fill-color:#6E9ECC !important; }
+.root .main .quizcard .q-btn.q-bad .qz-l{ background:#F3F8FD !important; color:#6E9ECC !important; -webkit-text-fill-color:#6E9ECC !important; }
+.root .main .quizcard .q-btn.q-bad::after{ content:'✗' !important; flex:0 0 auto !important; margin-right:auto !important; color:#6E9ECC !important; font-weight:800 !important; font-size:13px !important; }
+.root .main .quizcard .quiz-res{ margin:14px 0 0 !important; }
+.root .main .quizcard .stepbtn.wide.qz-retry{ background:#F3F8FD !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; margin-top:16px !important; }
+.root .main .quizcard .stepbtn.wide.qz-retry{ background:#D0E1F2 !important; color:#223A5E !important; -webkit-text-fill-color:#223A5E !important; }
+.root .main .quizcard:has(.quiz-res) .quiz-best{ display:none !important; }
+/* the result summary is its own block: deeper fill and clear air under the progress bar */
+.root .main .quizcard .quiz-res{ background:#D0E1F2 !important; margin:18px 0 0 !important; padding:14px 16px !important; border-radius:14px !important; }
+
+
+/* ---------- glossary: every term of the learning path, grouped by step (29 Dec) ---------- */
+.root .main .G7-sec{ margin: 0 0 18px !important; }
+.root .main .G7-sec:last-child{ margin-bottom: 0 !important; }
+.root .main .G7-sh{
+  display: flex !important; align-items: center !important; gap: 10px !important;
+  padding: 11px 13px !important; margin: 0 0 9px !important;
+  border-radius: 16px !important; background: #D0E1F2 !important;
+}
+.root .main .G7-sn{
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; background: #355982 !important;
+  color: #F3F8FD !important; -webkit-text-fill-color: #F3F8FD !important;
+  font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.root .main .G7-st{
+  flex: 1 1 auto; font-size: 13.5px; font-weight: 800;
+  color: #223A5E !important; -webkit-text-fill-color: #223A5E !important;
+}
+.root .main .G7-sx{
+  flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 700;
+  color: #355982 !important; -webkit-text-fill-color: #355982 !important;
+}
+.root .main .G6-list .G7-c{
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 13px 14px; border-radius: 16px; background: transparent;
+  border: 1px solid #223A5E;
+  box-shadow: 0 26px 50px -40px rgba(34, 58, 94, .95), inset 0 1px 0 rgba(208, 225, 242, .05);
+}
+.root .main .G7-tp{
+  display: block; font-size: 10.5px; line-height: 1.6; font-weight: 600;
+  color: #6E9ECC !important; -webkit-text-fill-color: #6E9ECC !important;
+}
+
+
+/* term page: an English title keeps its order but sits where Arabic titles sit (29 Dec) */
+.root .main .pg-term .sec-h{ text-align: right !important; }
+
+
+/* ---------- wide screens: one centred column, drawer reachable (29 Dec) ---------- */
+@media (min-width: 901px){
+  .root{ grid-template-columns: minmax(0, 1fr) !important; }
+  .root .main{ grid-column: 1 / -1 !important; width: 100% !important; max-width: 760px !important; margin-inline: auto !important; }
+  .root .top-menu{
+    display: inline-flex !important; align-items: center; justify-content: center;
+    width: 40px; height: 40px; flex: 0 0 auto; border-radius: 13px;
+  }
+  .root .side{ max-width: 340px; }
+}
+
+
+/* an empty video shell must not show as a navy block (29 Dec) */
+.root .VP:not(:has(iframe)){ display: none !important; }
+/* the drawer brand row keeps the logo and the word apart (29 Dec) */
+.root .side-brand{ display: flex !important; align-items: center !important; gap: 8px !important; }
+.root .side-brand svg, .root .side-brand .logo, .root .side-brand img{ flex: 0 0 auto !important; }
+
+
+/* glossary: every card the same light border, no first-item outline (29 Dec) */
+.root .main .G6-list a, .root .main .G6-list .G7-c{
+  border: 1px solid #CBDCEE !important;
+  outline: 0 !important;
+  box-shadow: 0 26px 50px -40px rgba(34, 58, 94, .35) !important;
+}
+.root .main .G6-list a:focus, .root .main .G6-list a:focus-visible{ outline: 0 !important; }
+
+/* learning path on desktop: an even two-column grid that fills in order (29 Dec) */
+@media (min-width: 901px){
+  .root .main .A3-cards{
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr !important;
+    align-items: stretch !important;
+  }
+  .root .main .A3-cards > :last-child:nth-child(odd){ grid-column: 1 / -1 !important; }
+}
+
+/* the progress popup close button must take a real touch (29 Dec) */
+.root .DB-modal .DB-x{ touch-action: manipulation !important; z-index: 5 !important; position: relative !important; }
+
+/* hide the video shell until the player is actually ready (29 Dec) */
+.root .VP:not(.VP-on){ display: none !important; }
+
+
+/* platforms / later: the YouTube shell there never paints, so it is not shown (29 Dec) */
+.root .pg-platforms .VP, .root .pg-later .VP, .root.pg-platforms .VP, .root.pg-later .VP{ display: none !important; }
+
+
+/* long English video titles: give the text column the room (29 Dec) */
+.root .main .T1-play{ width: 100% !important; }
+.root .main .T1-play .T1-tx{ min-width: 0 !important; flex: 1 1 auto !important; }
+.root .main .T1-play .T1-tx b, .root .main .T1-play .T1-tx span{ overflow-wrap: anywhere !important; word-break: normal !important; }
+@media (max-width: 420px){
+  .root .main .T1-play .T1-th{ width: 88px !important; flex: 0 0 88px !important; }
+}
+
+/* ---- later / tools pages: video rows there sit outside .root .main, so the base
+   dark-surface colour made the title invisible (#F3F8FD on #F3F8FD). Force the
+   reading colour, and give the empty watch tick its glyph back. ---- */
+.root .v-title,
+.root .v-row .v-title,
+.root .v-row-pick .v-title {
+  color: #223A5E !important;
+  -webkit-text-fill-color: #223A5E !important;
+}
+.root .v-meta,
+.root .v-ch,
+.root .v-dur {
+  color: #4D79A8 !important;
+  -webkit-text-fill-color: #4D79A8 !important;
+}
+.tick:empty::before {
+  content: "✓";
+  font-size: 11px;
+  line-height: 1;
+  color: #4D79A8;
+  opacity: .45;
+}
+
+/* later page: put the language tag on its own line above the title so the
+   title stays whole (an English title was being cut in half by the tag). */
+.root .pg-later .v-title .v-lang {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  letter-spacing: .02em;
+}
+
+/* "الـ" + a Latin term is one word: never let a line break between them. */
+.nw {
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+/* glossary/term prose: force the paragraph to start RTL so a leading Latin
+   term cannot pull the sentence's full stop to the front of the line. */
+.G6-def::before,
+.term-def::before,
+.G6-def,
+.term-def {
+  unicode-bidi: isolate;
+}
+.G6-def::before,
+.term-def::before {
+  content: "\200F";
+}
+
+/* video player: no frame, no navy band under the video. The player fills a
+   clean 16:9 box and sits on the card. */
+.root .main .T1-player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  box-sizing: content-box !important;
+  padding-bottom: 52px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.root .main .T1-player .VP {
+  position: absolute !important;
+  inset: 0 0 52px 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  aspect-ratio: auto !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  background: #223A5E !important;
+  overflow: hidden;
+}
+.root .main .T1-player .VP-box,
+.root .main .T1-player .VP iframe,
+.root .main .T1-player iframe {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+}
+
+/* in-app full-screen player. No transform and no re-parenting: the same
+   iframe is only repositioned and resized with explicit pixels, so the player
+   instance and the video surface are never touched. */
+html.tz-fslock, body.tz-fslock { overflow: hidden !important; }
+.root .VP { position: relative; }
+.VP-fs {
+  position: absolute; top: 8px; left: 8px; z-index: 4;
+  width: 34px; height: 34px; border-radius: 10px; border: 0; padding: 0;
+  background: rgba(34, 58, 94, .72); color: #F3F8FD;
+  font-size: 15px; line-height: 1; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.root .main .T1-player .VP.VP-fsx,
+.root .main .VP.VP-fsx,
+.root .VP.VP-fsx {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important; top: 0 !important;
+  right: auto !important; bottom: auto !important;
+  width: 100vw !important; height: 100vh !important;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+  aspect-ratio: auto !important;
+  max-width: none !important; max-height: none !important;
+  background: #000 !important;
+  z-index: 2147483000 !important;
+  overflow: hidden !important;
+  display: block !important;
+  transform: none !important;
+}
+/* the video keeps its 16:9 shape, sized in pixels by the player itself */
+html.tz-fslock .root .main .T1-player .VP.VP-fsx > iframe,
+html.tz-fslock .root .main .VP.VP-fsx > iframe,
+html.tz-fslock .root .VP.VP-fsx > iframe {
+  position: absolute !important;
+  left: var(--vfx, 0px) !important;
+  top: var(--vfy, 0px) !important;
+  width: var(--vfw, 100%) !important;
+  height: var(--vfh, 100%) !important;
+  transform: none !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: 0 !important;
+}
+/* the way out sits on the right edge, mid height: never under the top bar,
+   never behind the player's own controls */
+.root .VP.VP-fsx .VP-fs {
+  top: 14px !important; bottom: auto !important;
+  left: 14px !important; right: auto !important;
+  width: 44px; height: 44px;
+  transform: none !important;
+  background: rgba(243, 248, 253, .94) !important; color: #223A5E !important;
+  font-size: 20px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .55), 0 0 0 2px rgba(0, 0, 0, .22);
+  z-index: 6 !important;
+}
+/* lift the page above the app bar while the layer is open, so nothing paints
+   over the video and the close control stays reachable */
+html.tz-fslock .root,
+html.tz-fslock .main,
+html.tz-fslock .page-fade {
+  z-index: 2147483000 !important;
+}
+html.tz-fslock .page-fade { position: relative !important; }
+html.tz-fslock .T1-list,
+html.tz-fslock .T1-card,
+html.tz-fslock .T1-fold,
+html.tz-fslock .T1-player,
+html.tz-fslock .L-wrap,
+html.tz-fslock .P-wrap,
+html.tz-fslock .root > * ,
+html.tz-fslock .main > * {
+  transform: none !important;
+}
+
+/* the expand control sits under the player, always visible at phone width */
+.VP-expand {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin: 10px 0 2px; padding: 11px 12px;
+  border: 1px solid #9FC0E3; border-radius: 12px;
+  background: #F3F8FD; color: #223A5E;
+  font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.VP-expand:active { background: #D0E1F2; }
+.VP-ex-i { font-size: 16px; line-height: 1; }
+html.tz-fslock .VP-expand { display: none !important; }
+
+/* inside the card the expand control sits in the strip under the video, so it
+   is on screen and never hidden behind the iframe */
+.root .main .T1-player .VP-expand {
+  position: absolute; left: 0; right: 0; bottom: 6px;
+  height: 40px; margin: 0; z-index: 3;
+}
+
+/* the way out of full screen with no button on the picture: an invisible corner zone the
+   size of the old close button. A press and hold there closes the layer; the phone's back
+   button does the same. */
+.root .VP .VP-lp{ position: absolute; top: 8px; left: 8px; width: 52px; height: 52px; z-index: 4;
+  background: transparent; -webkit-tap-highlight-color: transparent; }
+
+/* the picture settles in rather than appearing: the layer's own move is driven inline by
+   the player code, and this only fades the video in as it arrives. */
+@keyframes tz-fs-in { from { opacity: .35; } to { opacity: 1; } }
+.root .VP.VP-fsx > iframe{ animation: tz-fs-in 300ms cubic-bezier(.22,.8,.2,1) both; }
+
+/* ---------- 31 Dec, his report ---------- */
+
+/* 1. the chart bars: the pale press block painted the whole column, knocked the rounded
+   track out and turned its near-white border into a ring. The bar keeps the dip and the
+   slight dim it was approved with, and nothing else changes. */
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+}
+
+/* 2. the account avatar: the button behind the photo was a square, so a press drew a pale
+   square around a round avatar. The button is now the same circle as the ring, and the
+   press tint is confined to it. */
+.root .tz-acc .tz-pc-photo.tz-pc-av {
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.root .tz-acc .tz-pc-photo.tz-pc-av:active {
+  background-color: rgba(208, 225, 242, .16) !important;
+  border-color: transparent !important;
+}
+.root .tz-acc .tz-pc-photo.tz-pc-av:active .tz-pc-ring {
+  filter: brightness(.96);
+}
+
+/* 3. the activity rows: each row is a rounded block that grows with the title, and the
+   date sits inside the same block instead of on a bare rectangle. */
+.root .PG-wrap.DB .DB-prow {
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #F3F8FD !important;
+  min-width: 0;
+}
+.root .PG-wrap.DB .DB-pname {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.55 !important;
+  word-break: break-word;
+}
+.root .PG-wrap.DB .DB-pmeta {
+  align-self: center;
+}
+
+
+/* ---------- 31 Dec: the press lives on the column only ----------
+   The bar itself paints nothing in any state; the pressed tint goes on the track, and the
+   digits sit on the sheet's own colour so no ancestor's press can show behind them. */
+.root .PG-wrap.DB .DB-modal.chart .DB-bar,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open {
+  background: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-track {
+  background: #9FC0E3 !important;
+  border-color: transparent !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-blab {
+  position: relative;
+  z-index: 1;
+  background: #F3F8FD !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  background: #F3F8FD !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active {
+  transform: none !important;
+  filter: none !important;
+}
+
+.root .PG-wrap.DB .DB-modal.chart .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:hover .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:focus .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar:active .DB-blab,
+.root .PG-wrap.DB .DB-modal.chart .DB-bar.open .DB-blab {
+  color: #4D79A8 !important;
+  -webkit-text-fill-color: #4D79A8 !important;
+  opacity: 1 !important;
+  font-weight: inherit !important;
+}
+
+/* 31 Dec (owner): the save button beside the new-password field is there only when the field holds a
+   real change. It keeps its box in the row either way, so the field's rect never moves. */
+#root .tz-acc .tz-pc-pass .tz-pc-save { visibility: hidden; opacity: 0; pointer-events: none; }
+#root .tz-acc .tz-pc-pass.is-ready .tz-pc-save { visibility: visible; opacity: 1; pointer-events: auto; }

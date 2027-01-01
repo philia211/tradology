@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- nothing may downgrade to cleartext, and only the app's own host may be reached over TLS -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">trading-from-zero-efh.pages.dev</domain>
+        <domain includeSubdomains="true">tfz-app.pages.dev</domain>
+        <domain includeSubdomains="true">www.youtube.com</domain>
+        <domain includeSubdomains="true">www.youtube-nocookie.com</domain>
+    </domain-config>
+</network-security-config>

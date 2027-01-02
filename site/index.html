@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798860121125"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798860594926"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4722,9 +4722,25 @@ html.tz-fslock .VP-expand { display: none !important; }
     if (closeTop()) { try { history.pushState({tzBack: 1}, '', location.href); } catch(e){} }
   });
   window.__tzBackStep = function(){
+    /* 2 Jan (owner: the chevron on the entry card does nothing): in the choosing state the card
+       chevron closes the entry screen itself and leaves the drawer exactly as it was */
+    var g = document.getElementById('tz-gate');
+    if (g && g.classList.contains('is-open')) {
+      if (g.classList.contains('choosing')) {
+        g.classList.remove('is-open');
+        g.style.display = 'none';
+        g.setAttribute('aria-hidden', 'true');
+        return true;
+      }
+      var b = g.querySelector('.g-back');
+      if (b) { b.click(); return true; }
+    }
     if (closeTop()) return true;
     return false;
   };
+  /* the entry card's chevron is the app's own element and had no handler of its own: bind it here */
+  var cb = document.querySelector('#tz-gate .g-back-card');
+  if (cb) cb.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); window.__tzBackStep(); });
 })();
 </script>
 

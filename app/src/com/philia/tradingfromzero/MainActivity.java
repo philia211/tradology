@@ -234,11 +234,28 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
+        /* 2 Jan (owner: the phone's back closed the whole app while a screen was open): the page
+           is asked first. It closes the top layer and answers "1"; otherwise a route back inside
+           the app is taken; only with nothing open does the app itself close. */
+        final WebView w = web;
+        if (w == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        try {
+            w.evaluateJavascript(
+                "(function(){try{return (window.__tzBackStep&&window.__tzBackStep())?'1':'0';}catch(e){return '0';}})()",
+                new ValueCallback<String>() {
+                    @Override public void onReceiveValue(String v) {
+                        String s = v == null ? "" : v.replace("\"", "").trim();
+                        if ("1".equals(s)) return;
+                        if (w.canGoBack()) { w.goBack(); return; }
+                        finish();
+                    }
+                });
+        } catch (Throwable t) {
+            if (w.canGoBack()) w.goBack(); else finish();
+        }
     }
 
     @Override

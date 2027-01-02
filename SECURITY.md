@@ -91,39 +91,38 @@ Numbering is mine until the owner's own 27-rule file arrives; the two lists are 
 21. **Dependencies — Applied, minimal.** The site is a single bundled script with no npm dependency
     at runtime; the shell uses only the Android platform (no third-party library). Fonts and the
     YouTube player are the only third parties, both allow-listed in the CSP.
-22. **Offline copy integrity — Applied, checked.** The seed the APK ships is a copy of a published
-   build and carries that build's stamp; APK 3.8 carries `1798745439919`, and `/version.json` on the
-   app host declares that same build. The check reads the seed through its own `index.txt` (hash,
-   mime, URL), opens the entry for the site root, and refuses the publish when the seed's stamp is
-   older than the build the APK declares.
+22. **Content integrity — Applied, checked.** The app now carries its content: the build inside
+   the APK is served from `base/`, every request is answered from disk, and a request the bundle
+   does not hold is answered **404** instead of being let out to the network. A newer build comes
+   from a closed channel that answers **404** without the app's own key, is verified against the
+   SHA-256 in `bundle.json` before it is unpacked, is unpacked with every path that climbs out of
+   the folder refused whole, and is **staged** (`next/`) rather than swapped, so it can only take
+   effect on the next open. The gate compiles and runs those rules on the desktop JVM (18 checks)
+   and refuses the build when any of them breaks.
 23. **Deep links and URL schemes — Applied.** The manifest declares no deep-link intent filter; the
     only entry point is `MAIN`/`LAUNCHER`, and navigation is filtered by `UrlPolicy` (point 16).
 
 ## E. Build and release (24–27)
 
-24. **Build integrity — Applied.** APK 3.6 (`versionCode 15`) is published at
-   https://tfz-app.pages.dev/tradology-3.6.apk (content type `application/vnd.android.package-archive`,
-   1,648,942 bytes), `version.json` advertises 15/3.6, same package `com.philia.tradingfromzero` and
-   the same signing key (SHA-256 `4a6d6952…708de7b7`), so it installs over 3.5. The version is read
+24. **Build integrity — Applied.** APK 3.12 (`versionCode 20`) is published at
+   https://tfz-app.pages.dev/tradology-3.12.apk (content type `application/vnd.android.package-archive`,
+   1,685,806 bytes), `version.json` advertises 20/3.12, same package `com.philia.tradingfromzero` and
+   the same signing key (SHA-256 `4a6d6952…708de7b7`), so it installs over 3.11. The version is read
    back from the file with `aapt2 dump badging`, never from the build script.
 25. **Nothing secret in the repository — Applied.** Keys, tokens, keystores, `.env` and build output
     are excluded by `.gitignore`; the tracked tree was scanned for key material, phone numbers,
     e-mail addresses and machine paths (three machine paths were found and removed before the repo
     was made public).
-26. **Pre-publish gate — Applied.** `tools/baseline/publish.sh` runs the gate and refuses to
-   upload on any failure. The gate is **90 checks**: 62 locked design details (the chart-bar press
-   stays on the column and never reaches the number, the number keeps no box of its own — measured
-   as a pixel inside the label equal to the pixel just outside it — a press inside the card never
-   closes the sheet while any press outside it does, on every side and after a bar press, the
-   password save button exists only for a real change, and the field keeps its rect), the **27
-   security points in this file**, and **app.refresh**, which loads the site the way the installed
-   shell loads it (its own fetch path, a cold WebView cache and a warm one) and refuses the publish
-   if any path serves an older build or if the page cannot notice a new build on its own. Proven
-   with deliberate breaks.
+26. **Pre-publish gate — Applied.** `tools/baseline/publish.sh` runs the gate, refuses to upload
+   on any failure, and after the upload puts the same build on the closed channel and checks that
+   the channel serves it and answers 404 without the key (`push_bundle.sh` → `channelcheck.cjs`).
+   The gate is **84 locked design details**, the **27 security points in this file**, **app.refresh**
+   (the site serves the new build on every path the installed shell can take) and the **18 shell
+   rules** above. Proven with deliberate breaks.
 27. **Security bundle — this file.** Updated with every publish; a failing item blocks the publish.
 
 **Current status: 26 applied, 1 N/A (uploads), 0 open — 27 of 27 accounted for.**
 These numbers are produced by `tools/baseline/security.mjs`, the same code the gate runs, so the
 summary cannot drift from the list. Everything above was verified against the live site
-(https://trading-from-zero-efh.pages.dev, build `1798716147414`) or the built APK 3.6, not against
-the source.
+(https://trading-from-zero-efh.pages.dev, build `1798860594926`), the closed channel, or the
+built APK 3.12, not against the source.

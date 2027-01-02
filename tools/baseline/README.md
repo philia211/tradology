@@ -48,3 +48,29 @@ the same commit as the change, so the diff is visible.
 
 Proven: a scratch copy with the pale `.DB-bar:active` rule put back is refused with
 `✗ bar.press.bg: locked "rgba(0, 0, 0, 0)" → build has "rgb(208, 225, 242)"`.
+
+## 2 Jan: the app carries its content (locked from build 1798860594926, APK 3.12)
+
+The app no longer reads the site. `OfflineCache` answers every request from a folder on the
+phone: `base/` is the build the APK shipped with, `cur/` is the newest bundle from the closed
+channel, `next/` is a bundle that was downloaded and checked but not yet applied. A request that
+neither folder holds is answered **404** and is never let out to the network, so a deleted or
+moved site can never leave him with a blank screen.
+
+- `build_bundle.py <site-dir> <out-dir>` — turns a built folder into a bundle: one `<sha1>.body`
+  per url plus `index.txt` (`key \t content-type \t url`). The same folder is the APK's seed and
+  the update bundle, so what is tested here is what the phone runs.
+- the closed channel is a Pages project behind a worker (`channel/_worker.js`): every request
+  without the app's key is a 404. `push_bundle.sh <dir>` builds, deploys, then proves the channel
+  serves that exact build and refuses the keyless request (`channelcheck.cjs`).
+- the update is **staged, never swapped**: the shell downloads, checks the SHA-256 from
+  `bundle.json`, unpacks with every path that climbs out refused whole, and writes `next/`. The
+  next open promotes it. A download can therefore never change the screen under him.
+- `shelltest.mjs <app-dir>` compiles the pure shell classes (`SiteStore`, `CacheKey`, `Bundle`)
+  and runs `selftest/Selftest.java` on the desktop JVM: url resolution, cache-busting queries,
+  `index.html` as the root, content types, the SHA-256 value, traversal and oversized bundles.
+  The gate runs it and refuses a build when any rule breaks (18 checks).
+- `publish.sh` now deploys the site and then pushes the same build to the channel; both must pass
+  before it reports success.
+
+Changing any of this needs his approval and the new numbers land here in the same commit.

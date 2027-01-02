@@ -7,36 +7,45 @@ import android.webkit.WebResourceResponse;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * The app carries its own copy of the site, and the live deploy is an update layered on top.
+ * The app carries its own content. Nothing here touches the network: every request the page
+ * makes is answered from a folder on the phone, so the app opens and works with no connection
+ * at all, and the public site is not needed to run it.
  *
- * base/  the build this APK shipped with. Written once, never touched again. The app always
- *        opens from here, with or without a connection.
- * live/  the newest build fetched from Cloudflare. It wins when it is there.
+ * base/  the build this APK shipped with. Written once from the APK's own assets.
+ * cur/   the newest bundle downloaded from the closed channel. Wins when it is there.
+ * next/  a bundle that was downloaded and checked but not yet applied. It is applied the next
+ *        time the app opens, so a download never changes the screen under him.
  *
- * If a deploy is broken, the page fails to render, live/ is thrown away and the app reloads
- * from base/. A bad deploy can therefore never leave him with a dead app.
+ * A request that no folder holds is answered 404 instead of being let out to the network, so a
+ * deleted or moved site can never leave him with a blank screen.
  */
 final class OfflineCache {
 
-    private final File base;
-    private final File live;
+    private final File baseDir;
+    private final File curDir;
+    private final File nextDir;
+    private final SiteStore base;
+    private final SiteStore cur;
 
     OfflineCache(File root) {
-        this.base = new File(root, "base");
-        this.live = new File(root, "live");
-        if (!base.exists()) base.mkdirs();
-        if (!live.exists()) live.mkdirs();
+        this.baseDir = new File(root, "base");
+        this.curDir = new File(root, "cur");
+        this.nextDir = new File(root, "next");
+        if (!baseDir.exists()) baseDir.mkdirs();
+        if (!curDir.exists()) curDir.mkdirs();
+        if (!nextDir.exists()) nextDir.mkdirs();
+        this.base = new SiteStore(baseDir);
+        this.cur = new SiteStore(curDir);
         dropLegacyLayout(root);
-        // 31 Dec: a fetched copy left over from an earlier launch is never served stale; the
-        // network is asked first on every load and the APK's own build is the offline floor
-        clear(live);
+        promote();
     }
 
     /** Files used to sit at the top of the folder; they are re-seeded into base/ instead. */
@@ -52,53 +61,102 @@ final class OfflineCache {
         }
     }
 
-    /**
-     * Puts the build this APK shipped with into base/, so the very first launch opens
-     * instantly and works with no connection.
-     */
+    /** Puts the build this APK shipped with into base/, so the very first launch opens instantly. */
     void seed(Context context) {
-        File marker = new File(base, ".seeded");
+        File marker = new File(baseDir, ".seeded");
         if (marker.isFile()) return;
         try {
             java.io.BufferedReader reader = new java.io.BufferedReader(
                     new java.io.InputStreamReader(context.getAssets().open("seed/index.txt"), "UTF-8"));
             String line;
+            StringBuilder index = new StringBuilder();
             while ((line = reader.readLine()) != null) {
                 if (line.trim().length() == 0) continue;
                 String[] parts = line.split("\t");
                 if (parts.length < 2) continue;
                 String key = parts[0];
                 String type = parts[1];
-                File body = new File(base, key + ".body");
-                if (body.exists() && body.length() > 0) continue;
-                byte[] data = readAll(context.getAssets().open("seed/" + key + ".body"));
-                write(body, data);
-                write(new File(base, key + ".meta"), type.getBytes("UTF-8"));
+                File body = new File(baseDir, key + ".body");
+                index.append(line).append('\n');
+                if (!body.exists() || body.length() == 0) {
+                    write(body, readAll(context.getAssets().open("seed/" + key + ".body")));
+                }
+                write(new File(baseDir, key + ".meta"), type.getBytes("UTF-8"));
             }
             reader.close();
+            write(new File(baseDir, "index.txt"), index.toString().getBytes("UTF-8"));
+            String build = buildFromAssets(context);
+            if (build.length() > 0) write(new File(baseDir, ".build"), build.getBytes("UTF-8"));
             write(marker, "1".getBytes("UTF-8"));
         } catch (Exception ignored) {
         }
     }
 
-    private static void clear(File dir) {
-        File[] files = dir.listFiles();
-        if (files == null) return;
-        for (File f : files) {
-            try { f.delete(); } catch (Throwable ignored) { }
+    /** The build id of the copy inside the APK, read from that copy's own build.json. */
+    private static String buildFromAssets(Context context) {
+        java.io.BufferedReader reader = null;
+        try {
+            reader = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(context.getAssets().open("seed/index.txt"), "UTF-8"));
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] parts = line.split("\t");
+                if (parts.length < 3) continue;
+                if (!parts[2].trim().endsWith("/build.json")) continue;
+                byte[] body = readAll(context.getAssets().open("seed/" + parts[0] + ".body"));
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("\"build\"\\s*:\\s*\"?([0-9]+)")
+                        .matcher(new String(body, "UTF-8"));
+                return m.find() ? m.group(1) : "";
+            }
+        } catch (Exception ignored) {
+        } finally {
+            try { if (reader != null) reader.close(); } catch (Exception ignored) { }
         }
+        return "";
     }
 
-    /** Throws the fetched build away so the next load comes from the copy inside the APK. */
-    boolean discardLive() {
-        File[] files = live.listFiles();
-        if (files == null || files.length == 0) return false;
-        boolean had = false;
-        for (File f : files) {
-            if (f.getName().endsWith(".body")) had = true;
-            f.delete();
+    /** Applies a bundle that was downloaded and checked on a previous launch. */
+    void promote() {
+        if (!new File(nextDir, "index.txt").isFile()) return;
+        try { promoteNow(); } catch (Exception ignored) { }
+    }
+
+    private void promoteNow() throws Exception {
+        if (!new File(nextDir, "index.txt").isFile()) return;
+        String build = read(new File(nextDir, ".build"));
+        clear(curDir);
+        File[] files = nextDir.listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (f.getName().equals(".build")) continue;
+                f.renameTo(new File(curDir, f.getName()));
+            }
         }
-        return had;
+        clear(nextDir);
+        if (build.length() > 0) write(new File(curDir, ".build"), build.getBytes("UTF-8"));
+    }
+
+    String activeBuild() {
+        String curBuild = read(new File(curDir, ".build"));
+        if (curBuild.length() > 0) return curBuild;
+        return read(new File(baseDir, ".build"));
+    }
+
+    String stagedBuild() {
+        return read(new File(nextDir, ".build"));
+    }
+
+    boolean stagedReady() {
+        return new File(nextDir, "index.txt").isFile();
+    }
+
+    File stagingDir() {
+        return nextDir;
+    }
+
+    static void clear(File dir) {
+        Bundle.clear(dir);
     }
 
     WebResourceResponse intercept(WebResourceRequest request) {
@@ -107,67 +165,33 @@ final class OfflineCache {
         if (!"GET".equalsIgnoreCase(request.getMethod())) return null;
         if (!UrlPolicy.isSiteUrl(url)) return null;
 
-        String name = CacheKey.fileName(url);
-        File liveBody = new File(live, name + ".body");
-        File liveMeta = new File(live, name + ".meta");
-        File baseBody = new File(base, name + ".body");
-        File baseMeta = new File(base, name + ".meta");
-
-        HttpURLConnection conn = null;
-        try {
-            /* 1 Jan (owner: every change must reach the phone with no reinstall): the live page is
-               always fetched fresh. no-store on the request and a unique parameter on the URL, so
-               neither the WebView cache nor any proxy can answer with an older page. The cache key
-               stays the plain URL, so the bundled copy is still there for a real offline start. */
-            String fetchUrl = url + (url.indexOf('?') >= 0 ? "&" : "?") + "_=" + System.currentTimeMillis();
-            conn = (HttpURLConnection) new URL(fetchUrl).openConnection();
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(15000);
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("Accept-Encoding", "identity");
-            conn.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
-            conn.setRequestProperty("Pragma", "no-cache");
-            conn.setUseCaches(false);
-            int code = conn.getResponseCode();
-            if (code >= 200 && code < 300) {
-                java.io.InputStream stream = conn.getInputStream();
-                String encoding = conn.getContentEncoding();
-                if (encoding != null) {
-                    String e = encoding.toLowerCase(Locale.ROOT);
-                    if (e.contains("gzip")) stream = new java.util.zip.GZIPInputStream(stream);
-                    else if (e.contains("deflate")) stream = new java.util.zip.InflaterInputStream(stream);
-                }
-                byte[] data = readAll(stream);
-                String type = conn.getContentType();
-                write(liveBody, data);
-                write(liveMeta, (type == null ? "" : type).getBytes("UTF-8"));
-                return response(type, url, data);
-            }
-            if (code == 304 || code >= 500) return firstPresent(liveBody, liveMeta, baseBody, baseMeta, url);
-            return null;
-        } catch (Exception e) {
-            return firstPresent(liveBody, liveMeta, baseBody, baseMeta, url);
-        } finally {
-            if (conn != null) conn.disconnect();
+        File body = cur.fileFor(url);
+        String type = cur.typeFor(url);
+        if (body == null) {
+            body = base.fileFor(url);
+            type = base.typeFor(url);
         }
-    }
-
-    private WebResourceResponse firstPresent(File liveBody, File liveMeta,
-                                             File baseBody, File baseMeta, String url) {
-        WebResourceResponse r = cached(liveBody, liveMeta, url);
-        if (r != null) return r;
-        return cached(baseBody, baseMeta, url);
-    }
-
-    private WebResourceResponse cached(File bodyFile, File metaFile, String url) {
-        if (!bodyFile.isFile() || bodyFile.length() == 0) return null;
+        if (body == null) return notFound(url);
         try {
-            byte[] data = readAll(new java.io.FileInputStream(bodyFile));
-            String type = metaFile.isFile() ? new String(readAll(new java.io.FileInputStream(metaFile)), "UTF-8") : "";
+            byte[] data = readAll(new FileInputStream(body));
             return response(type, url, data);
         } catch (Exception e) {
-            return null;
+            return notFound(url);
         }
+    }
+
+    /** Nothing outside the app answers for the page: a missing file is a 404, never the network. */
+    private WebResourceResponse notFound(String url) {
+        WebResourceResponse r = new WebResourceResponse("text/plain", "UTF-8",
+                new ByteArrayInputStream(new byte[0]));
+        try {
+            r.setStatusCodeAndReasonPhrase(404, "Not Found");
+            Map<String, String> h = new HashMap<String, String>();
+            h.put("Cache-Control", "no-store");
+            r.setResponseHeaders(h);
+        } catch (Throwable ignored) {
+        }
+        return r;
     }
 
     private WebResourceResponse response(String contentType, String url, byte[] data) {
@@ -177,7 +201,7 @@ final class OfflineCache {
         String encoding = isTextual(mime) ? (charset == null ? "UTF-8" : charset) : null;
         WebResourceResponse r = new WebResourceResponse(mime, encoding, new ByteArrayInputStream(data));
         try {
-            java.util.Map<String, String> h = new java.util.HashMap<String, String>();
+            Map<String, String> h = new HashMap<String, String>();
             h.put("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
             h.put("Pragma", "no-cache");
             h.put("Expires", "0");
@@ -190,7 +214,7 @@ final class OfflineCache {
     /**
      * The page this build ships points its script and font URLs at the file host that served
      * it. Point them back at the site's own origin instead, so every one of them is a file the
-     * app already holds and the page opens with no connection at all.
+     * app already holds.
      */
     private static byte[] sameOrigin(byte[] html) {
         try {
@@ -255,20 +279,16 @@ final class OfflineCache {
         }
     }
 
-    private static void write(File file, byte[] data) {
-        FileOutputStream out = null;
+    private static String read(File file) {
+        if (file == null || !file.isFile() || file.length() == 0) return "";
         try {
-            File temp = new File(file.getAbsolutePath() + ".tmp");
-            out = new FileOutputStream(temp);
-            out.write(data);
-            out.flush();
-            out.close();
-            out = null;
-            if (file.exists()) file.delete();
-            temp.renameTo(file);
-        } catch (Exception ignored) {
-        } finally {
-            if (out != null) try { out.close(); } catch (Exception ignored) { }
+            return new String(readAll(new FileInputStream(file)), "UTF-8").trim();
+        } catch (Exception e) {
+            return "";
         }
+    }
+
+    static boolean write(File file, byte[] data) {
+        return Bundle.write(file, data);
     }
 }

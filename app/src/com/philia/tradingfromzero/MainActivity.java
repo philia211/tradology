@@ -21,32 +21,22 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * The shell. The app itself lives on the server: this is one full-screen WebView with no
- * chrome of any kind, no bar, no address, nothing above the page. Whatever is published on
- * the site is what he sees the next time he opens the app, with nothing to install.
+ * The shell. The app itself travels inside the APK: this is one full-screen WebView with no
+ * chrome of any kind, no bar, no address, nothing above the page.
  *
- * The site's files are served network first and from the copy inside the APK when there is
- * no connection, so the app still opens offline.
+ * Every file the page asks for is answered from the phone (see OfflineCache), so the app opens
+ * and works with no connection and no site behind it. A newer build is pulled from the closed
+ * channel in the background and applied the next time the app opens.
  */
 public class MainActivity extends Activity {
 
     private WebView web;
     private LinearLayout notice;
     private OfflineCache cache;
-    /* 31 Dec (owner): the app shows a new build within seconds even when the page it is holding is
-       older than the shell that runs it. The shell itself asks for build.json, compares it with the
-       stamp of the page it has, and reloads when they differ — no page script involved, so a page
-       that predates the watcher still updates. */
-    private final android.os.Handler watchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private volatile boolean watching = false;
-    private volatile long lastReloadAt = 0L;
     private static final int REQ_FILE = 4811;
     private static final int REQ_MEDIA = 4812;
     private ValueCallback<Uri[]> pendingFiles;
@@ -143,7 +133,12 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl(UrlPolicy.HOME_URL);
-        startBuildWatch();
+        // 2 Jan (owner: content lives inside the app, updates arrive without a reinstall): the
+        // closed channel is asked in the background; a newer bundle is applied on the next open
+        try {
+            new BundleUpdater(cache).check();
+        } catch (Throwable ignored) {
+        }
 
         // only ever shown when a newer shell exists, which is a code change and nothing else
         try {
@@ -261,76 +256,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        startBuildWatch();
-        checkBuild();
-    }
-
-    private void startBuildWatch() {
-        if (watching) return;
-        watching = true;
-        watchHandler.postDelayed(new Runnable() {
-            @Override public void run() {
-                if (!watching) return;
-                checkBuild();
-                watchHandler.postDelayed(this, 5000);
-            }
-        }, 4000);
-    }
-
-    private void checkBuild() {
-        final WebView w = web;
-        if (w == null) return;
-        new Thread(new Runnable() { public void run() {
-            final String want = fetchBuild();
-            if (want == null) return;
-            w.post(new Runnable() { public void run() {
-                try {
-                    w.evaluateJavascript("(function(){var m=document.querySelector('meta[name=tz-build]');return m?String(m.content):'';})()",
-                        new ValueCallback<String>() {
-                            @Override public void onReceiveValue(String got) {
-                                String have = got == null ? "" : got.replace("\"", "");
-                                if (have.length() == 0 || want.equals(have)) return;
-                                long now = System.currentTimeMillis();
-                                if (now - lastReloadAt < 10000L) return;
-                                lastReloadAt = now;
-                                w.reload();
-                            }
-                        });
-                } catch (Throwable ignored) { }
-            }});
-        }}).start();
-    }
-
-    /** The published build id, asked for with no cache of any kind. */
-    private static String fetchBuild() {
-        HttpURLConnection c = null;
         try {
-            c = (HttpURLConnection) new URL(UrlPolicy.ORIGIN + "/build.json?t=" + System.currentTimeMillis()).openConnection();
-            c.setUseCaches(false);
-            c.setConnectTimeout(6000);
-            c.setReadTimeout(8000);
-            c.setRequestProperty("Cache-Control", "no-store");
-            c.setRequestProperty("Accept-Encoding", "identity");
-            if (c.getResponseCode() != 200) return null;
-            InputStream in = c.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            in.close();
-            java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"build\"\\s*:\\s*\"?([0-9]+)")
-                    .matcher(new String(out.toByteArray(), "UTF-8"));
-            return m.find() ? m.group(1) : null;
-        } catch (Throwable t) {
-            return null;
-        } finally {
-            if (c != null) c.disconnect();
+            new BundleUpdater(cache).check();
+        } catch (Throwable ignored) {
         }
     }
 
     @Override
     protected void onDestroy() {
-        watching = false;
         if (web != null) {
             try {
                 web.destroy();

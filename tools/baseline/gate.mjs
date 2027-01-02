@@ -52,6 +52,17 @@ let refresh = null;
   try { refresh = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch { refresh = null; }
 }
 
+/* shell: the rules the app itself runs on, compiled and run on the desktop JVM. The app now
+   carries its content and serves every request from disk, so these rules decide whether he sees
+   the app at all; a build that breaks them is refused like any other. */
+let shell = null;
+{
+  const appDir = process.env.TZ_SHELL || join(HERE, '..', 'app');
+  const r = spawnSync('node', [join(HERE, 'shelltest.mjs'), appDir], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 180000 });
+  try { shell = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); }
+  catch { shell = { ok: false, note: 'the shell selftest did not run: ' + ((r.stderr || r.stdout || '') + '').slice(0, 200) }; }
+}
+
 if (server) { try { server.kill(); } catch {} }
 const diffs = [];
 for (const [k, want] of Object.entries(LOCKED)) {
@@ -66,9 +77,13 @@ if (secFailed.length) {
 if (refresh && !refresh.ok) {
   console.log('GATE: REFUSED — app.refresh: ' + refresh.note);
 }
-if (diffs.length === 0 && secFailed.length === 0 && refresh && refresh.ok) {
+if (shell && !shell.ok) {
+  console.log('GATE: REFUSED — shell: ' + shell.note);
+}
+if (diffs.length === 0 && secFailed.length === 0 && refresh && refresh.ok && shell && shell.ok) {
   console.log('GATE: clean — ' + Object.keys(LOCKED).length + ' locked details match, ' +
-    sec.summary.passed + '/' + sec.summary.total + ' security points pass, app.refresh serves ' + refresh.want + ' on every path');
+    sec.summary.passed + '/' + sec.summary.total + ' security points pass, app.refresh serves ' + refresh.want + ' on every path, ' +
+    (shell.skipped ? 'shell selftest skipped (' + shell.note + ')' : shell.passed + ' shell rules hold'));
   if (extra.length) console.log('       (unlocked, not checked: ' + extra.join(', ') + ')');
   process.exit(0);
 }

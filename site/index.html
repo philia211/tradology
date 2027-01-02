@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798842340817"><style id="tz-acc-style">
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><style id="tz-pre">html,body{background:#223A5E;margin:0}</style><meta name="tz-build" content="1798860121125"><style id="tz-acc-style">
 
 /* ---------- account entry in the drawer header, and the account screen, owner request 2026-12-12 ---------- */
 .root .side:is(.open, .tz-closing) .side-brand {
@@ -4699,6 +4699,11 @@ html.tz-fslock .VP-expand { display: none !important; }
    app, which is what the owner asked for. Nothing about layout or copy changes here. */
 (function(){
   if (window.__tzBackGuard) return; window.__tzBackGuard = 1;
+  /* 2 Jan (owner: "every time I open a lesson it takes me back to the learning path"): the first
+     version of this guard pushed a history entry for every overlay and called history.back() when
+     one closed. With a hash router that pops the route itself, so opening a lesson could land on
+     the learning path. It now never touches history while the app runs: the phone's back closes
+     the top overlay and keeps the route, and with nothing open it goes back normally. */
   var L = [
     { root: function(){ var g = document.getElementById('tz-gate'); return (g && g.classList.contains('is-open') && !g.classList.contains('choosing')) ? g : null; },
       close: function(g){ var b = g.querySelector('.g-back'); if (b) { b.click(); return true; } return false; } },
@@ -4711,38 +4716,15 @@ html.tz-fslock .VP-expand { display: none !important; }
     { root: function(){ return document.querySelector('.side.open'); },
       close: function(){ var m = document.querySelector('.top-menu'); if (m) { m.click(); return true; } return false; } }
   ];
-  function depth(){ var n = 0; for (var i = 0; i < L.length; i++) if (L[i].root()) n++; return n; }
   function closeTop(){ for (var i = 0; i < L.length; i++) { var r = L[i].root(); if (r) return L[i].close(r); } return false; }
-  var pushed = 0, byPop = false, queued = false;
-  function sync(){
-    if (queued) return; queued = true;
-    setTimeout(function(){
-      queued = false;
-      var d = depth();
-      if (d > pushed) {
-        while (pushed < d) { var st = {}; try { st = Object.assign({}, history.state || {}); } catch(e){} st.tzBack = pushed + 1;
-          history.pushState(st, ''); pushed++; }
-      } else if (d < pushed) {
-        var drop = pushed - d; pushed = d;
-        if (!byPop) { byPop = true; history.back(); }
-      }
-    }, 40);
-  }
-  try { new MutationObserver(sync).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); } catch(e){}
   window.addEventListener('popstate', function(){
-    if (byPop) { byPop = false; return; }
-    if (depth() > 0) { if (closeTop()) { pushed = Math.max(0, pushed - 1); } }
+    /* an overlay was open: close it and hold the route the owner is on */
+    if (closeTop()) { try { history.pushState({tzBack: 1}, '', location.href); } catch(e){} }
   });
-  /* one step back: the chevron on the entry card and the phone's back button take it */
   window.__tzBackStep = function(){
     if (closeTop()) return true;
-    var g = document.getElementById('tz-gate');
-    if (g && g.classList.contains('is-open')) { var b = g.querySelector('.g-back'); if (b) { b.click(); return true; } }
     return false;
   };
-  var cb = document.querySelector('#tz-gate .g-back-card');
-  if (cb) cb.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); window.__tzBackStep(); });
-  sync();
 })();
 </script>
 
